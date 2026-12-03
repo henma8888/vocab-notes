@@ -1,5 +1,5 @@
-const SHELL_CACHE = "vocab-notes-shell-v1";
-const STATIC_CACHE = "vocab-notes-static-v1";
+const SHELL_CACHE = "vocab-notes-shell-v2";
+const STATIC_CACHE = "vocab-notes-static-v2";
 const SCOPE_PREFIX = "/vocab-notes/";
 const SHELL_URL = new URL("./", self.location.href).href;
 
@@ -24,6 +24,13 @@ self.addEventListener("activate", (event) => {
       );
       await self.clients.claim();
     })(),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "purge") return;
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))),
   );
 });
 

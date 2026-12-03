@@ -6,6 +6,7 @@ import { BUILTIN_CARDS } from "@/data/deck";
 import { saveImportBatches, useImportBatches, type StoredBatch } from "@/lib/batches";
 import { copyText } from "@/lib/copy-text";
 import { ALLOWED_TYPES, parseImport, takeNewWords } from "@/lib/import-deck";
+import { reloadLatest } from "@/lib/refresh-app";
 import { FILTERS, posColor, posGroup, shuffleIds, type FilterId, type VocabCard } from "@/lib/vocab";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +45,7 @@ export function StudyDeck() {
   const [showFormat, setShowFormat] = useState(false);
   const [showManage, setShowManage] = useState(false);
   const [view, setView] = useState<"card" | "list">("card");
+  const [refreshLabel, setRefreshLabel] = useState("重新整理");
 
   const allCards = useMemo(() => {
     const imported: VocabCard[] = batches.flatMap((batch) =>
@@ -336,6 +338,24 @@ export function StudyDeck() {
           </Button>
           <Button type="button" variant="ghost" className="h-9 px-2 text-[#7c6758]" aria-expanded={showFormat} onClick={() => setShowFormat((open) => !open)}>
             格式
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-9 px-2 text-[#7c6758]"
+            onClick={() => {
+              setRefreshLabel("更新中");
+              void reloadLatest()
+                .then((ok) => {
+                  if (!ok) setRefreshLabel("未連線");
+                })
+                .catch(() => setRefreshLabel("未連線"))
+                .finally(() => {
+                  window.setTimeout(() => setRefreshLabel("重新整理"), 1600);
+                });
+            }}
+          >
+            {refreshLabel}
           </Button>
           {importCount > 0 ? (
             <button

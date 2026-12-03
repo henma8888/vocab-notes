@@ -1,7 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { StudyDeck } from "@/components/study-deck";
+import { cleanRefreshParam, refreshOnceOnOpen } from "@/lib/refresh-app";
 import "@/app/globals.css";
+
+cleanRefreshParam();
+void refreshOnceOnOpen();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("找不到頁面根節點");
