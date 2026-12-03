@@ -43,6 +43,7 @@ export function StudyDeck() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [showFormat, setShowFormat] = useState(false);
   const [showManage, setShowManage] = useState(false);
+  const [view, setView] = useState<"card" | "list">("card");
 
   const allCards = useMemo(() => {
     const imported: VocabCard[] = batches.flatMap((batch) =>
@@ -137,6 +138,7 @@ export function StudyDeck() {
       if (!(target instanceof HTMLElement)) return;
       const tag = target.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable) return;
+      if (view === "list") return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
         step(1);
@@ -155,21 +157,20 @@ export function StudyDeck() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [card, step]);
+  }, [card, step, view]);
 
-  async function onCopy(field: "word" | "reading") {
-    if (!card) return;
-    const text = field === "word" ? card.word : card.reading;
+  async function onCopy(item: VocabCard, field: "word" | "reading") {
+    const text = field === "word" ? item.word : item.reading;
     const ok = await copyText(text);
     if (!ok) {
-      setCopyError("複製失敗。可以長按卡片上的文字再複製。");
+      setCopyError("複製失敗。可以長按文字再複製。");
       setCopied(null);
       return;
     }
     setCopyError(null);
-    setCopied({ id: card.id, field });
+    setCopied({ id: item.id, field });
     window.setTimeout(() => {
-      setCopied((current) => (current?.id === card.id && current.field === field ? null : current));
+      setCopied((current) => (current?.id === item.id && current.field === field ? null : current));
     }, 1600);
   }
 
@@ -248,15 +249,43 @@ export function StudyDeck() {
             語
           </div>
           <h1 className="text-[15px] font-semibold leading-none tracking-[0.08em]">詞卡筆記</h1>
-          <p className="row-span-2 text-right text-[13px] leading-tight tabular-nums text-[#7c6758]">
-            <span className="sr-only">
-              第 {cards.length === 0 ? 0 : safeIndex + 1} 張，共 {cards.length} 張
-            </span>
-            <span aria-hidden>
-              {cards.length === 0 ? 0 : safeIndex + 1} / {cards.length}
-            </span>
-            {shuffledOrder ? <span className="mt-1 block text-[10px] tracking-[0.14em] text-[#7f382e]">隨機</span> : null}
-          </p>
+          <div className="row-span-2 text-right">
+            <div role="group" aria-label="檢視" className="inline-flex rounded-md border border-[#e3d2c2] bg-[#fffaf4] p-px">
+              <button
+                type="button"
+                aria-pressed={view === "card"}
+                onClick={() => setView("card")}
+                className={cn(
+                  "h-6 rounded-[3px] px-1.5 text-[12px] leading-none",
+                  view === "card" ? "bg-[#7f382e] text-[#fffaf4]" : "text-[#5c4a3e]",
+                )}
+              >
+                卡片
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "list"}
+                onClick={() => setView("list")}
+                className={cn(
+                  "h-6 rounded-[3px] px-1.5 text-[12px] leading-none",
+                  view === "list" ? "bg-[#7f382e] text-[#fffaf4]" : "text-[#5c4a3e]",
+                )}
+              >
+                列表
+              </button>
+            </div>
+            <p className="mt-1 text-[13px] leading-tight tabular-nums text-[#7c6758]">
+              <span className="sr-only">
+                {view === "list"
+                  ? `列表共 ${cards.length} 個詞`
+                  : `第 ${cards.length === 0 ? 0 : safeIndex + 1} 張，共 ${cards.length} 張`}
+              </span>
+              <span aria-hidden>
+                {view === "list" ? cards.length : `${cards.length === 0 ? 0 : safeIndex + 1} / ${cards.length}`}
+              </span>
+              {shuffledOrder ? <span className="mt-0.5 block text-[10px] tracking-[0.14em] text-[#7f382e]">隨機</span> : null}
+            </p>
+          </div>
           <p className="mt-1 text-[11px] leading-none text-[#7c6758]">複製去翻譯 App 聽讀音</p>
         </header>
 
@@ -386,7 +415,50 @@ export function StudyDeck() {
           </div>
         ) : null}
 
-        {card ? (
+        {view === "list" ? (
+          <div className="mt-2 flex min-h-0 flex-1 flex-col">
+          {copyError ? <p className="mb-1 text-[12px] text-[#7a332c]">{copyError}</p> : null}
+          <ul className="min-h-0 flex-1 overflow-y-auto border-t border-[#e5d3c0]" aria-label="詞表">
+            {cards.length === 0 ? <li className="py-2 text-center text-[13px] text-[#7c6758]">這個詞性未有詞。</li> : null}
+            {cards.map((item) => {
+              const wordCopied = copied?.id === item.id && copied.field === "word";
+              const readingCopied = copied?.id === item.id && copied.field === "reading";
+              return (
+                <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 border-b border-[#eadfd2] py-1">
+                  <div className="min-w-0">
+                    <p className="flex items-baseline gap-1.5">
+                      <span lang="ja" className="font-word text-[16px] leading-none">{item.word}</span>
+                      <span lang="ja" className="font-kana text-[13px] leading-none text-[#3d5670]">{item.reading}</span>
+                    </p>
+                    <p className="mt-0.5 text-[12px] leading-4 break-words">
+                      <span className="mr-1" style={{ color: posColor(item.type) }}>{item.type}</span>
+                      <span lang="zh-Hant">{item.meaning}</span>
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      aria-label={`複製詞語 ${item.word}`}
+                      onClick={() => onCopy(item, "word")}
+                      className="h-7 min-w-7 rounded border border-[#e3d2c2] bg-[#fffaf4] px-1 text-[11px] leading-none text-[#5c4a3e]"
+                    >
+                      {wordCopied ? "已" : "詞"}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`複製讀音 ${item.reading}`}
+                      onClick={() => onCopy(item, "reading")}
+                      className="h-7 min-w-7 rounded border border-[#e3d2c2] bg-[#fffaf4] px-1 text-[11px] leading-none text-[#5c4a3e]"
+                    >
+                      {readingCopied ? "已" : "音"}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          </div>
+        ) : card ? (
           <>
             <div
               className="card-scene mt-2.5 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#7f382e]"
@@ -458,10 +530,10 @@ export function StudyDeck() {
             </div>
 
             <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <Button type="button" className="h-11" onClick={() => onCopy("word")}>
+              <Button type="button" className="h-11" onClick={() => onCopy(card, "word")}>
                 {copiedField === "word" ? "已複製" : "複製詞語"}
               </Button>
-              <Button type="button" variant="outline" className="h-11 bg-card" onClick={() => onCopy("reading")}>
+              <Button type="button" variant="outline" className="h-11 bg-card" onClick={() => onCopy(card, "reading")}>
                 {copiedField === "reading" ? "已複製" : "複製讀音"}
               </Button>
             </div>
