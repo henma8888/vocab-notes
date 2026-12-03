@@ -1,0 +1,487 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { BUILTIN_CARDS } from "@/data/deck";
+import { saveImportBatches, useImportBatches, type StoredBatch } from "@/lib/batches";
+import { copyText } from "@/lib/copy-text";
+import { ALLOWED_TYPES, parseImport, takeNewWords } from "@/lib/import-deck";
+import { FILTERS, posColor, posGroup, shuffleIds, type FilterId, type VocabCard } from "@/lib/vocab";
+import { cn } from "@/lib/utils";
+
+const FORMAT_SAMPLE = `{
+  "date": "2026-12-03",
+  "theme": "便利店",
+  "words": [
+    {
+      "word": "見る",
+      "reading": "みる",
+      "type": "動詞",
+      "meaning": "着"
+    }
+  ]
+}`;
+
+type Notice = { kind: "ok"; text: string } | { kind: "err"; errors: string[] };
+
+function batchLabel(batch: { date?: string; theme?: string }) {
+  return [batch.date, batch.theme].filter(Boolean).join(" · ");
+}
+
+export function StudyDeck() {
+  const batches = useImportBatches();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const manageRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+
+  const [filter, setFilter] = useState<FilterId>("all");
+  const [shuffledOrder, setShuffledOrder] = useState<string[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [flippedId, setFlippedId] = useState<string | null>(null);
+  const [copied, setCopied] = useState<{ id: string; field: "word" | "reading" } | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [showFormat, setShowFormat] = useState(false);
+  const [showManage, setShowManage] = useState(false);
+
+  const allCards = useMemo(() => {
+    const imported: VocabCard[] = batches.flatMap((batch) =>
+      batch.words.map((word) => ({
+        id: word.id,
+        word: word.word,
+        reading: word.reading,
+        type: word.type,
+        meaning: word.meaning,
+        source: "import" as const,
+        batchId: batch.id,
+        date: batch.date,
+        theme: batch.theme,
+      })),
+    );
+    return [...BUILTIN_CARDS, ...imported];
+  }, [batches]);
+
+  const counts = useMemo(() => {
+    const tally: Record<string, number> = { all: allCards.length };
+    for (const card of allCards) {
+      const group = posGroup(card.type);
+      tally[group] = (tally[group] ?? 0) + 1;
+    }
+    return tally;
+  }, [allCards]);
+
+  const filtered = useMemo(
+    () => allCards.filter((card) => filter === "all" || posGroup(card.type) === filter),
+    [allCards, filter],
+  );
+
+  const cards = useMemo(() => {
+    if (!shuffledOrder) return filtered;
+    const byId = new Map(filtered.map((card) => [card.id, card]));
+    const ordered: VocabCard[] = [];
+    for (const id of shuffledOrder) {
+      const card = byId.get(id);
+      if (card) ordered.push(card);
+    }
+    if (ordered.length !== filtered.length) {
+      const seen = new Set(ordered.map((card) => card.id));
+      for (const card of filtered) {
+        if (!seen.has(card.id)) ordered.push(card);
+      }
+    }
+    return ordered;
+  }, [filtered, shuffledOrder]);
+
+  const safeIndex = cards.length === 0 ? 0 : Math.min(index, cards.length - 1);
+  const card = cards[safeIndex];
+  const flipped = Boolean(card && flippedId === card.id);
+  const importCount = allCards.length - BUILTIN_CARDS.length;
+
+  function selectFilter(next: FilterId) {
+    setFilter(next);
+    setIndex(0);
+    setCopyError(null);
+    if (shuffledOrder) {
+      const nextCards = allCards.filter((item) => next === "all" || posGroup(item.type) === next);
+      setShuffledOrder(shuffleIds(nextCards.map((item) => item.id)));
+    }
+  }
+
+  function toggleShuffle() {
+    setIndex(0);
+    setCopyError(null);
+    setShuffledOrder((current) => (current ? null : shuffleIds(filtered.map((item) => item.id))));
+  }
+
+  const step = useCallback(
+    (delta: number) => {
+      if (cards.length === 0) return;
+      setIndex((current) => {
+        const bounded = Math.min(current, cards.length - 1);
+        return (bounded + delta + cards.length) % cards.length;
+      });
+      setCopyError(null);
+    },
+    [cards.length],
+  );
+
+  function toggleFlip() {
+    if (!card) return;
+    if ((window.getSelection()?.toString() ?? "").length > 0) return;
+    setFlippedId((current) => (current === card.id ? null : card.id));
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const tag = target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable) return;
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        step(1);
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        step(-1);
+        return;
+      }
+      if (event.key !== " " && event.key !== "Enter") return;
+      if (tag === "BUTTON" || tag === "A" || target.getAttribute("role") === "button") return;
+      if (!card) return;
+      event.preventDefault();
+      setFlippedId((currentId) => (currentId === card.id ? null : card.id));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [card, step]);
+
+  async function onCopy(field: "word" | "reading") {
+    if (!card) return;
+    const text = field === "word" ? card.word : card.reading;
+    const ok = await copyText(text);
+    if (!ok) {
+      setCopyError("複製失敗。可以長按卡片上的文字再複製。");
+      setCopied(null);
+      return;
+    }
+    setCopyError(null);
+    setCopied({ id: card.id, field });
+    window.setTimeout(() => {
+      setCopied((current) => (current?.id === card.id && current.field === field ? null : current));
+    }, 1600);
+  }
+
+  async function onFile(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (file.size > 400_000) {
+      setNotice({ kind: "err", errors: ["檔案太大（上限約 400KB）。"] });
+      return;
+    }
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setNotice({ kind: "err", errors: ["讀不到這個檔案。"] });
+      return;
+    }
+    const parsed = parseImport(text);
+    if (!parsed.ok) {
+      setNotice({ kind: "err", errors: parsed.errors });
+      return;
+    }
+    const { fresh, skipped } = takeNewWords(
+      allCards.map((item) => ({
+        word: item.word,
+        reading: item.reading,
+        type: item.type,
+        meaning: item.meaning,
+      })),
+      parsed.words,
+    );
+    if (fresh.length === 0) {
+      setNotice({ kind: "ok", text: `沒有新詞。${skipped} 個已經在卡組裡。` });
+      return;
+    }
+    const batchId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    const batch: StoredBatch = {
+      id: batchId,
+      date: parsed.date,
+      theme: parsed.theme,
+      importedAt: new Date().toISOString(),
+      words: fresh.map((word, wordIndex) => ({ id: `${batchId}-${wordIndex}`, ...word })),
+    };
+    if (!saveImportBatches([...batches, batch])) {
+      setNotice({ kind: "err", errors: ["詞已讀到，但儲存失敗。這個瀏覽器可能擋住了本機儲存。"] });
+      return;
+    }
+    const label = batchLabel(parsed);
+    const skippedText = skipped > 0 ? `，略過 ${skipped} 個重複` : "";
+    setNotice({
+      kind: "ok",
+      text: label ? `已加入 ${fresh.length} 個詞${skippedText}（${label}）。` : `已加入 ${fresh.length} 個詞${skippedText}。`,
+    });
+  }
+
+  function persist(next: StoredBatch[], emptyMessage: string) {
+    if (!saveImportBatches(next)) {
+      setNotice({ kind: "err", errors: ["儲存失敗。這個瀏覽器可能擋住了本機儲存。"] });
+      return;
+    }
+    setIndex(0);
+    setNotice({ kind: "ok", text: emptyMessage });
+    if (next.length === 0) setShowManage(false);
+  }
+
+  const copiedField = copied?.id === card?.id ? copied.field : null;
+  const source = card ? batchLabel(card) : "";
+
+  return (
+    <div className="min-h-dvh bg-[#e4d2bc] text-[#3c2c24]">
+      <main className="notebook mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col pr-3 pl-5 pt-[max(0.7rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-2xl sm:pr-4 sm:pl-6 sm:shadow-[0_18px_44px_rgba(86,52,28,0.16)]">
+        <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2">
+          <div className="row-span-2 grid size-7 place-items-center rounded-[4px] bg-[#7f382e] font-word text-[15px] leading-none text-[#fffaf4]">
+            語
+          </div>
+          <h1 className="text-[15px] font-semibold leading-none tracking-[0.08em]">詞卡筆記</h1>
+          <p className="row-span-2 text-right text-[13px] leading-tight tabular-nums text-[#7c6758]">
+            <span className="sr-only">
+              第 {cards.length === 0 ? 0 : safeIndex + 1} 張，共 {cards.length} 張
+            </span>
+            <span aria-hidden>
+              {cards.length === 0 ? 0 : safeIndex + 1} / {cards.length}
+            </span>
+            {shuffledOrder ? <span className="mt-1 block text-[10px] tracking-[0.14em] text-[#7f382e]">隨機</span> : null}
+          </p>
+          <p className="mt-1 text-[11px] leading-none text-[#7c6758]">複製去翻譯 App 聽讀音</p>
+        </header>
+
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {FILTERS.map((item) => {
+            const active = filter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => selectFilter(item.id)}
+                className={cn(
+                  "flex h-9 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[13px] leading-none",
+                  active ? "border-transparent font-medium text-[#fffaf4]" : "border-[#e3d2c2] bg-[#fffaf4] text-[#3c2c24]",
+                )}
+                style={active ? { backgroundColor: item.color } : undefined}
+              >
+                {active ? null : <span className="size-1.5 rounded-full" style={{ backgroundColor: item.color }} />}
+                {item.label}
+                <span className={active ? "opacity-80" : "text-[#8a7364]"}>{counts[item.id] ?? 0}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-2 flex items-center gap-1.5">
+          <input
+            ref={fileRef}
+            data-testid="import-file"
+            className="sr-only"
+            type="file"
+            accept=".json,application/json"
+            onChange={onFile}
+          />
+          <Button type="button" variant="outline" className="h-9 bg-card px-3" onClick={() => fileRef.current?.click()}>
+            匯入
+          </Button>
+          <Button
+            type="button"
+            variant={shuffledOrder ? "default" : "outline"}
+            className={cn("h-9 px-3", !shuffledOrder && "bg-card")}
+            aria-pressed={Boolean(shuffledOrder)}
+            aria-label={shuffledOrder ? "還原原本順序" : "隨機排序"}
+            onClick={toggleShuffle}
+          >
+            {shuffledOrder ? "還原" : "隨機"}
+          </Button>
+          <Button type="button" variant="ghost" className="h-9 px-2 text-[#7c6758]" aria-expanded={showFormat} onClick={() => setShowFormat((open) => !open)}>
+            格式
+          </Button>
+          {importCount > 0 ? (
+            <button
+              type="button"
+              className="ml-auto text-[12px] text-[#7c6758] underline-offset-2 hover:underline"
+              aria-expanded={showManage}
+              onClick={() => {
+                setShowManage((open) => {
+                  if (!open) window.setTimeout(() => manageRef.current?.scrollIntoView({ block: "nearest" }), 40);
+                  return !open;
+                });
+              }}
+            >
+              自訂 {importCount}
+            </button>
+          ) : null}
+        </div>
+
+        {notice ? (
+          <div
+            className={cn(
+              "mt-2 max-h-32 overflow-auto rounded-lg px-2.5 py-2 text-[13px] leading-snug",
+              notice.kind === "ok" ? "bg-[#e7f0e4] text-[#2d4a32]" : "bg-[#f8ece6] text-[#7a332c]",
+            )}
+            role={notice.kind === "ok" ? "status" : "alert"}
+          >
+            <div className="flex items-start gap-2">
+              {notice.kind === "ok" ? (
+                <p className="min-w-0 flex-1">{notice.text}</p>
+              ) : (
+                <ul className="min-w-0 flex-1 list-disc pl-4">
+                  {notice.errors.map((error, errorIndex) => (
+                    <li key={`${errorIndex}-${error}`}>{error}</li>
+                  ))}
+                </ul>
+              )}
+              <button type="button" className="shrink-0 text-[12px] underline-offset-2 hover:underline" onClick={() => setNotice(null)}>
+                關閉
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {showFormat ? (
+          <section className="mt-2 rounded-lg border border-[#e3d2c2] bg-[#fffaf4] px-2.5 py-2 text-[12px] leading-relaxed text-[#5c4a3e]">
+            <p>date、theme 可省略。副詞、口語會歸入「副詞／口語」。</p>
+            <p className="mt-1">可用 type：{ALLOWED_TYPES.join("、")}</p>
+            <pre className="mt-1.5 whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-[#3c2c24]">{FORMAT_SAMPLE}</pre>
+            <a className="mt-1 inline-block text-[#7f382e] underline-offset-2 hover:underline" href="/example-import.json" download>
+              下載例子
+            </a>
+          </section>
+        ) : null}
+
+        {showManage ? (
+          <div ref={manageRef} className="mt-2 rounded-lg border border-[#e3d2c2] bg-[#fffaf4]">
+            <ul className="divide-y divide-[#eadfd2]">
+              {batches.map((batch) => (
+                <li key={batch.id} className="flex items-center gap-2 px-2.5 py-1.5 text-[13px]">
+                  <span className="min-w-0 flex-1 truncate">
+                    {batchLabel(batch) || "未命名"}
+                    <span className="text-[#8a7364]"> · {batch.words.length} 個</span>
+                  </span>
+                  <Button type="button" variant="ghost" className="h-8 px-2 text-[#7f382e]" onClick={() => persist(batches.filter((item) => item.id !== batch.id), "已移除這份詞表。")}>
+                    移除
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            {batches.length > 1 ? (
+              <div className="border-t border-[#eadfd2] px-2.5 py-1.5">
+                <Button type="button" variant="ghost" className="h-8 px-2 text-[#7f382e]" onClick={() => persist([], "已清除全部自訂詞。")}>
+                  清除全部
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {card ? (
+          <>
+            <div
+              className="card-scene mt-2.5 rounded-[14px] outline-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#7f382e]"
+              role="button"
+              tabIndex={0}
+              aria-pressed={flipped}
+              aria-label={
+                flipped
+                  ? `${card.word}，讀音 ${card.reading}，${card.type}，${card.meaning}。翻回正面`
+                  : `${card.word}，翻開答案`
+              }
+              onPointerDown={(event) => {
+                pointer.current = { x: event.clientX, y: event.clientY };
+              }}
+              onPointerUp={(event) => {
+                const start = pointer.current;
+                pointer.current = null;
+                if (!start) return;
+                if (Math.abs(event.clientX - start.x) > 8 || Math.abs(event.clientY - start.y) > 8) return;
+                toggleFlip();
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  if (!card) return;
+                  setFlippedId((current) => (current === card.id ? null : card.id));
+                }
+              }}
+            >
+              <div key={card.id} className={cn("card-inner", flipped && "is-flipped")}>
+                <div className="card-face card-front" aria-hidden={flipped}>
+                  <div className="paper">
+                    <div className="flex items-center justify-between gap-2 px-3.5 pt-3 text-[11px] tracking-[0.14em] text-[#8a7364]">
+                      <span>詞語</span>
+                      {card.source === "import" ? <span className="max-w-[65%] truncate tracking-normal">{source || "自訂"}</span> : null}
+                    </div>
+                    <div className="flex flex-1 items-center justify-center px-4">
+                      <p lang="ja" className="select-text text-center font-word text-[clamp(2.55rem,12vw,3.65rem)] leading-none tracking-[0.04em] break-words">
+                        {card.word}
+                      </p>
+                    </div>
+                    <p className="px-3.5 pb-3 text-center text-[11px] text-[#8a7364]">點一下翻面</p>
+                  </div>
+                </div>
+                <div className="card-face card-back" aria-hidden={!flipped}>
+                  <div className="paper">
+                    <div className="flex items-center justify-between px-3.5 pt-3 text-[11px] tracking-[0.14em] text-[#8a7364]">
+                      <span>答案</span>
+                      <span>點一下翻回</span>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-center gap-2 px-4 py-2">
+                      <p lang="ja" className="select-text font-kana text-[clamp(1.7rem,8vw,2.2rem)] leading-none tracking-[0.06em] text-[#3d5670] break-words">
+                        {card.reading}
+                      </p>
+                      <span
+                        className="w-fit rounded-full px-2 py-0.5 text-[12px] leading-5 text-[#fffaf4]"
+                        style={{ backgroundColor: posColor(card.type) }}
+                      >
+                        {card.type}
+                      </span>
+                      <p lang="zh-Hant" className="select-text text-[1.4rem] font-medium leading-snug break-words">
+                        {card.meaning}
+                      </p>
+                      {source ? <p className="text-[11px] text-[#8a7364]">{source}</p> : null}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <Button type="button" className="h-11" onClick={() => onCopy("word")}>
+                {copiedField === "word" ? "已複製" : "複製詞語"}
+              </Button>
+              <Button type="button" variant="outline" className="h-11 bg-card" onClick={() => onCopy("reading")}>
+                {copiedField === "reading" ? "已複製" : "複製讀音"}
+              </Button>
+            </div>
+            <p className="sr-only" aria-live="polite">
+              {copiedField === "word" ? `已複製 ${card.word}` : copiedField === "reading" ? `已複製 ${card.reading}` : ""}
+            </p>
+            {copyError ? <p className="mt-1 text-[12px] text-[#7a332c]">{copyError}</p> : null}
+            <div className="mt-1.5 grid grid-cols-2 gap-2">
+              <Button type="button" variant="outline" className="h-11 bg-card" onClick={() => step(-1)}>
+                上一張
+              </Button>
+              <Button type="button" variant="outline" className="h-11 bg-card" onClick={() => step(1)}>
+                下一張
+              </Button>
+            </div>
+          </>
+        ) : (
+          <p className="mt-6 text-center text-sm text-[#7c6758]">這個詞性未有詞。</p>
+        )}
+      </main>
+    </div>
+  );
+}

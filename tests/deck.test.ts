@@ -1,0 +1,188 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { BUILTIN_CARDS } from "../src/data/deck";
+import { parseImport, takeNewWords } from "../src/lib/import-deck";
+import { posGroup } from "../src/lib/vocab";
+
+const EXPECTED: Array<[string, string, string, string]> = [
+  ["面白い", "おもしろい", "い形容詞", "有趣"],
+  ["嬉しい", "うれしい", "い形容詞", "高興"],
+  ["忙しい", "いそがしい", "い形容詞", "忙"],
+  ["悪い", "わるい", "い形容詞", "壞，亦常講「對不起」"],
+  ["暑い", "あつい", "い形容詞", "熱"],
+  ["寒い", "さむい", "い形容詞", "凍"],
+  ["怖い", "こわい", "い形容詞", "可怕"],
+  ["欲しい", "ほしい", "い形容詞", "想要"],
+  ["高い", "たかい", "い形容詞", "貴／高"],
+  ["安い", "やすい", "い形容詞", "平"],
+  ["新しい", "あたらしい", "い形容詞", "新"],
+  ["多い", "おおい", "い形容詞", "多"],
+  ["きれい", "きれい", "な形容詞", "漂亮／乾淨"],
+  ["好き", "すき", "な形容詞", "喜歡"],
+  ["嫌い", "きらい", "な形容詞", "討厭"],
+  ["静か", "しずか", "な形容詞", "安靜"],
+  ["便利", "べんり", "な形容詞", "方便"],
+  ["簡単", "かんたん", "な形容詞", "簡單"],
+  ["大変", "たいへん", "な形容詞", "辛苦／不得了"],
+  ["元気", "げんき", "な形容詞", "精神好"],
+  ["見る", "みる", "動詞", "睇"],
+  ["行く", "いく", "動詞", "去"],
+  ["来る", "くる", "動詞", "來"],
+  ["する", "する", "動詞", "做"],
+  ["言う", "いう", "動詞", "講"],
+  ["思う", "おもう", "動詞", "覺得"],
+  ["分かる", "わかる", "動詞", "明白"],
+  ["知る", "しる", "動詞", "知道"],
+  ["待つ", "まつ", "動詞", "等"],
+  ["聞く", "きく", "動詞", "聽／問"],
+  ["食べる", "たべる", "動詞", "食"],
+  ["飲む", "のむ", "動詞", "飲"],
+  ["帰る", "かえる", "動詞", "返去"],
+  ["できる", "できる", "動詞", "做到"],
+  ["やる", "やる", "動詞", "搞／做（口語）"],
+  ["なる", "なる", "動詞", "變成"],
+  ["今", "いま", "名詞", "而家"],
+  ["人", "ひと", "名詞", "人"],
+  ["時間", "じかん", "名詞", "時間"],
+  ["話", "はなし", "名詞", "說話／故事"],
+  ["自分", "じぶん", "名詞", "自己"],
+  ["気", "き", "名詞", "心情／意識，如 気にする"],
+  ["こと", "こと", "名詞", "事"],
+  ["明日", "あした", "名詞", "聽日"],
+  ["ちょっと", "ちょっと", "副詞／口語", "有啲／等陣"],
+  ["もう", "もう", "副詞／口語", "已經／再"],
+  ["まだ", "まだ", "副詞／口語", "仲未／仍然"],
+  ["別に", "べつに", "副詞／口語", "都唔係特別"],
+  ["全然", "ぜんぜん", "副詞／口語", "完全（常配否定）"],
+  ["やっぱり", "やっぱり", "副詞／口語", "果然／始終都係"],
+];
+
+describe("built-in deck", () => {
+  it("has the 50 words with the given glosses", () => {
+    assert.equal(BUILTIN_CARDS.length, 50);
+    assert.deepEqual(
+      BUILTIN_CARDS.map((card) => [card.word, card.reading, card.type, card.meaning]),
+      EXPECTED,
+    );
+  });
+
+  it("keeps the part-of-speech counts", () => {
+    const tally = new Map<string, number>();
+    for (const card of BUILTIN_CARDS) tally.set(card.type, (tally.get(card.type) ?? 0) + 1);
+    assert.equal(tally.get("い形容詞"), 12);
+    assert.equal(tally.get("な形容詞"), 8);
+    assert.equal(tally.get("動詞"), 16);
+    assert.equal(tally.get("名詞"), 8);
+    assert.equal(tally.get("副詞／口語"), 6);
+  });
+});
+
+describe("part-of-speech groups", () => {
+  it("files 副詞 and 口語 with 副詞／口語", () => {
+    assert.equal(posGroup("副詞"), "副詞／口語");
+    assert.equal(posGroup("口語"), "副詞／口語");
+    assert.equal(posGroup("副詞／口語"), "副詞／口語");
+    assert.equal(posGroup("動詞"), "動詞");
+  });
+});
+
+describe("JSON import", () => {
+  it("accepts the suggested object, including the example file", () => {
+    const sample = readFileSync("public/example-import.json", "utf8");
+    const parsed = parseImport(sample);
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.date, "2026-12-03");
+    assert.equal(parsed.theme, "便利店");
+    assert.deepEqual(parsed.words[0], { word: "見る", reading: "みる", type: "動詞", meaning: "着" });
+  });
+
+  it("accepts a bare array and every allowed type", () => {
+    const parsed = parseImport(
+      JSON.stringify([
+        { word: "速い", reading: "はやい", type: "い形容詞", meaning: "快" },
+        { word: "好き", reading: "すき", type: "な形容詞", meaning: "中意" },
+        { word: "走る", reading: "はしる", type: "動詞", meaning: "跑" },
+        { word: "駅", reading: "えき", type: "名詞", meaning: "車站" },
+        { word: "すぐ", reading: "すぐ", type: "副詞", meaning: "即刻" },
+        { word: "やっぱ", reading: "やっぱ", type: "口語", meaning: "果然" },
+        { word: "別に", reading: "べつに", type: "副詞/口語", meaning: "都唔係" },
+      ]),
+    );
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.date, undefined);
+    assert.deepEqual(
+      parsed.words.map((word) => word.type),
+      ["い形容詞", "な形容詞", "動詞", "名詞", "副詞", "口語", "副詞／口語"],
+    );
+  });
+
+  it("keeps a different gloss and skips an exact duplicate", () => {
+    const parsed = parseImport(
+      JSON.stringify({
+        words: [
+          { word: "見る", reading: "みる", type: "動詞", meaning: "着" },
+          { word: "見る", reading: "みる", type: "動詞", meaning: "睇" },
+        ],
+      }),
+    );
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    const { fresh, skipped } = takeNewWords(
+      BUILTIN_CARDS.map((card) => ({
+        word: card.word,
+        reading: card.reading,
+        type: card.type,
+        meaning: card.meaning,
+      })),
+      parsed.words,
+    );
+    assert.equal(skipped, 1);
+    assert.deepEqual(fresh, [{ word: "見る", reading: "みる", type: "動詞", meaning: "着" }]);
+  });
+
+  it("rejects invalid files with a specific reason", () => {
+    const broken = parseImport("{");
+    assert.equal(broken.ok, false);
+    if (!broken.ok) assert.match(broken.errors[0] ?? "", /JSON/);
+
+    const badType = parseImport(JSON.stringify({ words: [{ word: "駅", reading: "えき", type: "形容詞", meaning: "車站" }] }));
+    assert.equal(badType.ok, false);
+    if (!badType.ok) assert.match(badType.errors[0] ?? "", /type/);
+
+    const missing = parseImport(JSON.stringify({ words: [{ word: "駅", type: "名詞", meaning: "車站" }] }));
+    assert.equal(missing.ok, false);
+    if (!missing.ok) assert.match(missing.errors.join(" "), /reading/);
+
+    const badDate = parseImport(JSON.stringify({ date: "2026-02-31", words: [{ word: "駅", reading: "えき", type: "名詞", meaning: "車站" }] }));
+    assert.equal(badDate.ok, false);
+    if (!badDate.ok) assert.match(badDate.errors[0] ?? "", /date/);
+
+    const several = parseImport(
+      JSON.stringify({ date: "2026-13-01", words: [{ word: "駅", type: "場所", meaning: "車站" }] }),
+    );
+    assert.equal(several.ok, false);
+    if (!several.ok) {
+      const joined = several.errors.join(" ");
+      assert.match(joined, /date/);
+      assert.match(joined, /reading/);
+      assert.match(joined, /場所/);
+    }
+
+    const empty = parseImport(JSON.stringify({ theme: "空", words: [] }));
+    assert.equal(empty.ok, false);
+    if (!empty.ok) assert.match(empty.errors[0] ?? "", /空/);
+  });
+
+  it("strips a byte-order mark and ignores extra fields", () => {
+    const parsed = parseImport(
+      `\uFEFF{"theme":"學校","note":"ignore","words":[{"word":"授業","reading":"じゅぎょう","type":"名詞","meaning":"堂","extra":1}]}`,
+    );
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.theme, "學校");
+    assert.deepEqual(parsed.words, [{ word: "授業", reading: "じゅぎょう", type: "名詞", meaning: "堂" }]);
+  });
+});

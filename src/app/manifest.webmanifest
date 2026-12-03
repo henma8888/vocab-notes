@@ -1,0 +1,25 @@
+{
+  "name": "詞卡筆記",
+  "short_name": "詞卡",
+  "description": "翻卡自測日語。複製詞語或讀音，去翻譯 App 聽讀音。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6ebdd",
+  "theme_color": "#f6ebdd",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
