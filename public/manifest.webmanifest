@@ -1,0 +1,32 @@
+{
+  "id": "/vocab-notes/",
+  "name": "詞卡筆記",
+  "short_name": "詞卡",
+  "description": "翻卡自測日語。複製詞語或讀音，去翻譯 App 聽讀音。",
+  "lang": "zh-Hant",
+  "start_url": "/vocab-notes/",
+  "scope": "/vocab-notes/",
+  "display": "standalone",
+  "background_color": "#f6ebdd",
+  "theme_color": "#f6ebdd",
+  "icons": [
+    {
+      "src": "/vocab-notes/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/vocab-notes/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/vocab-notes/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

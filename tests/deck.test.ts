@@ -95,7 +95,7 @@ describe("JSON import", () => {
     if (!parsed.ok) return;
     assert.equal(parsed.date, "2026-12-03");
     assert.equal(parsed.theme, "便利店");
-    assert.deepEqual(parsed.words[0], { word: "見る", reading: "みる", type: "動詞", meaning: "着" });
+    assert.deepEqual(parsed.words[0], { word: "見る", reading: "みる", type: "動詞", meaning: "睇" });
   });
 
   it("accepts a bare array and every allowed type", () => {

@@ -17,7 +17,7 @@ const FORMAT_SAMPLE = `{
       "word": "見る",
       "reading": "みる",
       "type": "動詞",
-      "meaning": "着"
+      "meaning": "睇"
     }
   ]
 }`;
@@ -355,7 +355,7 @@ export function StudyDeck() {
             <p>date、theme 可省略。副詞、口語會歸入「副詞／口語」。</p>
             <p className="mt-1">可用 type：{ALLOWED_TYPES.join("、")}</p>
             <pre className="mt-1.5 whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-[#3c2c24]">{FORMAT_SAMPLE}</pre>
-            <a className="mt-1 inline-block text-[#7f382e] underline-offset-2 hover:underline" href="/example-import.json" download>
+            <a className="mt-1 inline-block text-[#7f382e] underline-offset-2 hover:underline" href={`${import.meta.env.BASE_URL}example-import.json`} download>
               下載例子
             </a>
           </section>
