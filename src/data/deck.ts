@@ -90,6 +90,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "まさか", reading: "まさか", meaning: "唔通／點會（難以置信）" },
     ],
   },
+  {
+    date: "2026-12-04",
+    theme: "海賊王・託帽",
+    words: [
+      { type: NOUN, word: "帽子", reading: "ぼうし", meaning: "帽" },
+      { type: VERB, word: "預ける", reading: "あずける", meaning: "託俾人保管" },
+      { type: ADVERBIAL, word: "お前", reading: "おまえ", meaning: "你（男對熟人，口語）" },
+      { type: ADVERBIAL, word: "いつか", reading: "いつか", meaning: "終有一日" },
+      { type: ADVERBIAL, word: "きっと", reading: "きっと", meaning: "一定" },
+      { type: VERB, word: "返す", reading: "かえす", meaning: "還" },
+      { type: NA_ADJ, word: "立派", reading: "りっぱ", meaning: "出色／像樣" },
+      { type: NOUN, word: "海賊", reading: "かいぞく", meaning: "海賊" },
+      { type: NA_ADJ, word: "そっくり", reading: "そっくり", meaning: "一模一樣" },
+      { type: NOUN, word: "出発", reading: "しゅっぱつ", meaning: "出發" },
+    ],
+  },
 ];
 
 function toCards(
