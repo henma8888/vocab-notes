@@ -14,6 +14,12 @@ type Builtin = {
   meaning: string;
 };
 
+type BuiltinPack = {
+  date: string;
+  theme: string;
+  words: readonly Builtin[];
+};
+
 const BUILTIN_ROWS: readonly Builtin[] = [
   { type: I_ADJ, word: "面白い", reading: "おもしろい", meaning: "有趣" },
   { type: I_ADJ, word: "嬉しい", reading: "うれしい", meaning: "高興" },
@@ -67,11 +73,48 @@ const BUILTIN_ROWS: readonly Builtin[] = [
   { type: ADVERBIAL, word: "やっぱり", reading: "やっぱり", meaning: "果然／始終都係" },
 ];
 
-export const BUILTIN_CARDS: readonly VocabCard[] = BUILTIN_ROWS.map((row, index) => ({
-  id: `b${String(index + 1).padStart(2, "0")}`,
-  word: row.word,
-  reading: row.reading,
-  type: row.type,
-  meaning: row.meaning,
-  source: "builtin",
-}));
+const DAILY_PACKS: readonly BuiltinPack[] = [
+  {
+    date: "2026-12-04",
+    theme: "心情同反應",
+    words: [
+      { type: I_ADJ, word: "悲しい", reading: "かなしい", meaning: "難過／傷心" },
+      { type: I_ADJ, word: "楽しい", reading: "たのしい", meaning: "開心／好玩" },
+      { type: NA_ADJ, word: "心配", reading: "しんぱい", meaning: "擔心" },
+      { type: NA_ADJ, word: "大丈夫", reading: "だいじょうぶ", meaning: "冇事／冇問題" },
+      { type: VERB, word: "忘れる", reading: "わすれる", meaning: "唔記得" },
+      { type: VERB, word: "笑う", reading: "わらう", meaning: "笑" },
+      { type: NOUN, word: "気持ち", reading: "きもち", meaning: "心情／感覺" },
+      { type: NOUN, word: "嘘", reading: "うそ", meaning: "謊話；口語亦常講「唔係掛」" },
+      { type: ADVERBIAL, word: "実は", reading: "じつは", meaning: "其實" },
+      { type: ADVERBIAL, word: "まさか", reading: "まさか", meaning: "唔通／點會（難以置信）" },
+    ],
+  },
+];
+
+function toCards(
+  words: readonly Builtin[],
+  startIndex: number,
+  meta?: { date?: string; theme?: string },
+): VocabCard[] {
+  return words.map((row, index) => ({
+    id: `b${String(startIndex + index + 1).padStart(2, "0")}`,
+    word: row.word,
+    reading: row.reading,
+    type: row.type,
+    meaning: row.meaning,
+    source: "builtin",
+    ...(meta?.date ? { date: meta.date } : {}),
+    ...(meta?.theme ? { theme: meta.theme } : {}),
+  }));
+}
+
+export const BUILTIN_CARDS: readonly VocabCard[] = [
+  ...toCards(BUILTIN_ROWS, 0),
+  ...DAILY_PACKS.flatMap((pack, packIndex) => {
+    const start =
+      BUILTIN_ROWS.length +
+      DAILY_PACKS.slice(0, packIndex).reduce((total, item) => total + item.words.length, 0);
+    return toCards(pack.words, start, { date: pack.date, theme: pack.theme });
+  }),
+];

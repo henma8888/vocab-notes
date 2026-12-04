@@ -58,23 +58,46 @@ const EXPECTED: Array<[string, string, string, string]> = [
   ["やっぱり", "やっぱり", "副詞／口語", "果然／始終都係"],
 ];
 
+const PACK_2026_12_04: Array<[string, string, string, string]> = [
+  ["悲しい", "かなしい", "い形容詞", "難過／傷心"],
+  ["楽しい", "たのしい", "い形容詞", "開心／好玩"],
+  ["心配", "しんぱい", "な形容詞", "擔心"],
+  ["大丈夫", "だいじょうぶ", "な形容詞", "冇事／冇問題"],
+  ["忘れる", "わすれる", "動詞", "唔記得"],
+  ["笑う", "わらう", "動詞", "笑"],
+  ["気持ち", "きもち", "名詞", "心情／感覺"],
+  ["嘘", "うそ", "名詞", "謊話；口語亦常講「唔係掛」"],
+  ["実は", "じつは", "副詞／口語", "其實"],
+  ["まさか", "まさか", "副詞／口語", "唔通／點會（難以置信）"],
+];
+
 describe("built-in deck", () => {
-  it("has the 50 words with the given glosses", () => {
-    assert.equal(BUILTIN_CARDS.length, 50);
+  it("keeps the original 50 words with the given glosses", () => {
     assert.deepEqual(
-      BUILTIN_CARDS.map((card) => [card.word, card.reading, card.type, card.meaning]),
+      BUILTIN_CARDS.slice(0, 50).map((card) => [card.word, card.reading, card.type, card.meaning]),
       EXPECTED,
+    );
+  });
+
+  it("includes the 2026-12-04 心情同反應 pack", () => {
+    const pack = BUILTIN_CARDS.filter((card) => card.date === "2026-12-04");
+    assert.equal(BUILTIN_CARDS.length, 60);
+    assert.equal(pack.length, 10);
+    assert.ok(pack.every((card) => card.theme === "心情同反應" && card.source === "builtin"));
+    assert.deepEqual(
+      pack.map((card) => [card.word, card.reading, card.type, card.meaning]),
+      PACK_2026_12_04,
     );
   });
 
   it("keeps the part-of-speech counts", () => {
     const tally = new Map<string, number>();
     for (const card of BUILTIN_CARDS) tally.set(card.type, (tally.get(card.type) ?? 0) + 1);
-    assert.equal(tally.get("い形容詞"), 12);
-    assert.equal(tally.get("な形容詞"), 8);
-    assert.equal(tally.get("動詞"), 16);
-    assert.equal(tally.get("名詞"), 8);
-    assert.equal(tally.get("副詞／口語"), 6);
+    assert.equal(tally.get("い形容詞"), 14);
+    assert.equal(tally.get("な形容詞"), 10);
+    assert.equal(tally.get("動詞"), 18);
+    assert.equal(tally.get("名詞"), 10);
+    assert.equal(tally.get("副詞／口語"), 8);
   });
 });
 
