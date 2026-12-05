@@ -106,6 +106,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: NOUN, word: "出発", reading: "しゅっぱつ", meaning: "出發" },
     ],
   },
+  {
+    date: "2026-12-05",
+    theme: "約定同見面",
+    words: [
+      { type: I_ADJ, word: "遅い", reading: "おそい", meaning: "遲" },
+      { type: I_ADJ, word: "早い", reading: "はやい", meaning: "早；亦指快" },
+      { type: NA_ADJ, word: "無理", reading: "むり", meaning: "唔得／做唔到" },
+      { type: NA_ADJ, word: "本気", reading: "ほんき", meaning: "認真" },
+      { type: VERB, word: "会う", reading: "あう", meaning: "見面" },
+      { type: VERB, word: "断る", reading: "ことわる", meaning: "拒絕" },
+      { type: NOUN, word: "約束", reading: "やくそく", meaning: "約定" },
+      { type: NOUN, word: "予定", reading: "よてい", meaning: "預定／行程" },
+      { type: ADVERBIAL, word: "せっかく", reading: "せっかく", meaning: "難得" },
+      { type: ADVERBIAL, word: "とりあえず", reading: "とりあえず", meaning: "總之先／暫時先" },
+    ],
+  },
 ];
 
 function toCards(

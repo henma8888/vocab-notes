@@ -83,6 +83,19 @@ const PACK_2026_12_04_OP: Array<[string, string, string, string]> = [
   ["そっくり", "そっくり", "な形容詞", "一模一樣"],
   ["出発", "しゅっぱつ", "名詞", "出發"],
 ];
+const PACK_2026_12_05: Array<[string, string, string, string]> = [
+  ["遅い", "おそい", "い形容詞", "遲"],
+  ["早い", "はやい", "い形容詞", "早；亦指快"],
+  ["無理", "むり", "な形容詞", "唔得／做唔到"],
+  ["本気", "ほんき", "な形容詞", "認真"],
+  ["会う", "あう", "動詞", "見面"],
+  ["断る", "ことわる", "動詞", "拒絕"],
+  ["約束", "やくそく", "名詞", "約定"],
+  ["予定", "よてい", "名詞", "預定／行程"],
+  ["せっかく", "せっかく", "副詞／口語", "難得"],
+  ["とりあえず", "とりあえず", "副詞／口語", "總之先／暫時先"],
+];
+
 
 describe("built-in deck", () => {
   it("keeps the original 50 words with the given glosses", () => {
@@ -94,7 +107,7 @@ describe("built-in deck", () => {
 
   it("includes the 2026-12-04 心情同反應 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "心情同反應");
-    assert.equal(BUILTIN_CARDS.length, 70);
+    assert.equal(BUILTIN_CARDS.length, 80);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-04" && card.source === "builtin"));
     assert.deepEqual(
@@ -113,14 +126,25 @@ describe("built-in deck", () => {
     );
   });
 
+  it("includes the 2026-12-05 約定同見面 pack", () => {
+    const pack = BUILTIN_CARDS.filter((card) => card.theme === "約定同見面");
+    assert.equal(BUILTIN_CARDS.length, 80);
+    assert.equal(pack.length, 10);
+    assert.ok(pack.every((card) => card.date === "2026-12-05" && card.source === "builtin"));
+    assert.deepEqual(
+      pack.map((card) => [card.word, card.reading, card.type, card.meaning]),
+      PACK_2026_12_05,
+    );
+  });
+
   it("keeps the part-of-speech counts", () => {
     const tally = new Map<string, number>();
     for (const card of BUILTIN_CARDS) tally.set(card.type, (tally.get(card.type) ?? 0) + 1);
-    assert.equal(tally.get("い形容詞"), 14);
-    assert.equal(tally.get("な形容詞"), 12);
-    assert.equal(tally.get("動詞"), 20);
-    assert.equal(tally.get("名詞"), 13);
-    assert.equal(tally.get("副詞／口語"), 11);
+    assert.equal(tally.get("い形容詞"), 16);
+    assert.equal(tally.get("な形容詞"), 14);
+    assert.equal(tally.get("動詞"), 22);
+    assert.equal(tally.get("名詞"), 15);
+    assert.equal(tally.get("副詞／口語"), 13);
   });
 });
 
