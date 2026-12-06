@@ -160,6 +160,39 @@ describe("built-in deck", () => {
     );
   });
 
+  it("gives every builtin word a short example and a Chinese gloss", () => {
+    const examples = new Set<string>();
+    for (const card of BUILTIN_CARDS) {
+      const example = card.example ?? "";
+      const gloss = card.exampleMeaning ?? "";
+      assert.ok(example.length > 0, `${card.word} is missing an example`);
+      assert.ok(gloss.length > 0, `${card.word} is missing an example gloss`);
+      assert.equal(example, example.trim(), card.word);
+      assert.equal(gloss, gloss.trim(), card.word);
+      assert.ok([...example].length <= 18, `${card.word} example is too long: ${example}`);
+      assert.ok([...gloss].length <= 16, `${card.word} gloss is too long: ${gloss}`);
+      assert.match(example, /[ぁ-んァ-ン]/, card.word);
+      assert.match(gloss, /[\u4e00-\u9fff]/, card.word);
+      assert.equal(examples.has(example), false, `duplicate example: ${example}`);
+      examples.add(example);
+    }
+    assert.equal(examples.size, BUILTIN_CARDS.length);
+  });
+
+  it("keeps sample example sentences", () => {
+    const byWord = new Map(BUILTIN_CARDS.map((card) => [card.word, card]));
+    assert.equal(byWord.get("面白い")?.example, "この話、面白いね。");
+    assert.equal(byWord.get("面白い")?.exampleMeaning, "呢個故事好有趣。");
+    assert.equal(byWord.get("見る")?.example, "このアニメ、見る？");
+    assert.equal(byWord.get("嘘")?.example, "嘘でしょ。");
+    assert.equal(byWord.get("嘘")?.exampleMeaning, "唔係掛。");
+    assert.equal(byWord.get("お前")?.example, "お前ならできる。");
+    assert.equal(byWord.get("お前")?.type, "副詞／口語");
+    assert.equal(byWord.get("約束")?.example, "約束だろ。");
+    assert.equal(byWord.get("なぜ")?.example, "なぜ言わないの？");
+    assert.equal(byWord.get("なぜ")?.exampleMeaning, "點解唔講？");
+  });
+
   it("keeps the part-of-speech counts", () => {
     const tally = new Map<string, number>();
     for (const card of BUILTIN_CARDS) tally.set(card.type, (tally.get(card.type) ?? 0) + 1);
