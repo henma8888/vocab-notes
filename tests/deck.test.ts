@@ -95,6 +95,18 @@ const PACK_2026_12_05: Array<[string, string, string, string]> = [
   ["せっかく", "せっかく", "副詞／口語", "難得"],
   ["とりあえず", "とりあえず", "副詞／口語", "總之先／暫時先"],
 ];
+const PACK_2026_12_06: Array<[string, string, string, string]> = [
+  ["うるさい", "うるさい", "い形容詞", "嘈；叫人收聲時亦常用"],
+  ["悔しい", "くやしい", "い形容詞", "不甘心／好唔抵"],
+  ["変", "へん", "な形容詞", "古怪／唔妥"],
+  ["最悪", "さいあく", "な形容詞", "糟透了"],
+  ["怒る", "おこる", "動詞", "發脾氣"],
+  ["逃げる", "にげる", "動詞", "逃走／避開"],
+  ["相手", "あいて", "名詞", "對方／對手"],
+  ["理由", "りゆう", "名詞", "理由"],
+  ["絶対", "ぜったい", "副詞／口語", "絕對"],
+  ["なぜ", "なぜ", "副詞／口語", "點解"],
+];
 
 
 describe("built-in deck", () => {
@@ -107,7 +119,7 @@ describe("built-in deck", () => {
 
   it("includes the 2026-12-04 心情同反應 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "心情同反應");
-    assert.equal(BUILTIN_CARDS.length, 80);
+    assert.equal(BUILTIN_CARDS.length, 90);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-04" && card.source === "builtin"));
     assert.deepEqual(
@@ -128,7 +140,7 @@ describe("built-in deck", () => {
 
   it("includes the 2026-12-05 約定同見面 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "約定同見面");
-    assert.equal(BUILTIN_CARDS.length, 80);
+    assert.equal(BUILTIN_CARDS.length, 90);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-05" && card.source === "builtin"));
     assert.deepEqual(
@@ -137,14 +149,25 @@ describe("built-in deck", () => {
     );
   });
 
+  it("includes the 2026-12-06 生氣同衝突 pack", () => {
+    const pack = BUILTIN_CARDS.filter((card) => card.theme === "生氣同衝突");
+    assert.equal(BUILTIN_CARDS.length, 90);
+    assert.equal(pack.length, 10);
+    assert.ok(pack.every((card) => card.date === "2026-12-06" && card.source === "builtin"));
+    assert.deepEqual(
+      pack.map((card) => [card.word, card.reading, card.type, card.meaning]),
+      PACK_2026_12_06,
+    );
+  });
+
   it("keeps the part-of-speech counts", () => {
     const tally = new Map<string, number>();
     for (const card of BUILTIN_CARDS) tally.set(card.type, (tally.get(card.type) ?? 0) + 1);
-    assert.equal(tally.get("い形容詞"), 16);
-    assert.equal(tally.get("な形容詞"), 14);
-    assert.equal(tally.get("動詞"), 22);
-    assert.equal(tally.get("名詞"), 15);
-    assert.equal(tally.get("副詞／口語"), 13);
+    assert.equal(tally.get("い形容詞"), 18);
+    assert.equal(tally.get("な形容詞"), 16);
+    assert.equal(tally.get("動詞"), 24);
+    assert.equal(tally.get("名詞"), 17);
+    assert.equal(tally.get("副詞／口語"), 15);
   });
 });
 

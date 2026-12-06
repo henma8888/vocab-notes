@@ -122,6 +122,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "とりあえず", reading: "とりあえず", meaning: "總之先／暫時先" },
     ],
   },
+  {
+    date: "2026-12-06",
+    theme: "生氣同衝突",
+    words: [
+      { type: I_ADJ, word: "うるさい", reading: "うるさい", meaning: "嘈；叫人收聲時亦常用" },
+      { type: I_ADJ, word: "悔しい", reading: "くやしい", meaning: "不甘心／好唔抵" },
+      { type: NA_ADJ, word: "変", reading: "へん", meaning: "古怪／唔妥" },
+      { type: NA_ADJ, word: "最悪", reading: "さいあく", meaning: "糟透了" },
+      { type: VERB, word: "怒る", reading: "おこる", meaning: "發脾氣" },
+      { type: VERB, word: "逃げる", reading: "にげる", meaning: "逃走／避開" },
+      { type: NOUN, word: "相手", reading: "あいて", meaning: "對方／對手" },
+      { type: NOUN, word: "理由", reading: "りゆう", meaning: "理由" },
+      { type: ADVERBIAL, word: "絶対", reading: "ぜったい", meaning: "絕對" },
+      { type: ADVERBIAL, word: "なぜ", reading: "なぜ", meaning: "點解" },
+    ],
+  },
 ];
 
 function toCards(
