@@ -39,7 +39,7 @@ export function StudyDeck() {
   const [shuffledOrder, setShuffledOrder] = useState<string[] | null>(null);
   const [index, setIndex] = useState(0);
   const [flippedId, setFlippedId] = useState<string | null>(null);
-  const [copied, setCopied] = useState<{ id: string; field: "word" | "reading" } | null>(null);
+  const [copied, setCopied] = useState<{ id: string; field: "word" | "reading" | "example" } | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [showFormat, setShowFormat] = useState(false);
@@ -161,8 +161,9 @@ export function StudyDeck() {
     return () => window.removeEventListener("keydown", onKey);
   }, [card, step, view]);
 
-  async function onCopy(item: VocabCard, field: "word" | "reading") {
-    const text = field === "word" ? item.word : item.reading;
+  async function onCopy(item: VocabCard, field: "word" | "reading" | "example") {
+    const text = field === "word" ? item.word : field === "reading" ? item.reading : item.example;
+    if (!text) return;
     const ok = await copyText(text);
     if (!ok) {
       setCopyError("複製失敗。可以長按文字再複製。");
@@ -443,6 +444,7 @@ export function StudyDeck() {
             {cards.map((item) => {
               const wordCopied = copied?.id === item.id && copied.field === "word";
               const readingCopied = copied?.id === item.id && copied.field === "reading";
+              const exampleCopied = copied?.id === item.id && copied.field === "example";
               return (
                 <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 border-b border-[#eadfd2] py-1">
                   <div className="min-w-0">
@@ -454,6 +456,14 @@ export function StudyDeck() {
                       <span className="mr-1" style={{ color: posColor(item.type) }}>{item.type}</span>
                       <span lang="zh-Hant">{item.meaning}</span>
                     </p>
+                    {item.example ? (
+                      <p className="mt-0.5 text-[12px] leading-4 break-words">
+                        <span lang="ja" className="select-text font-kana">{item.example}</span>
+                        {item.exampleMeaning ? (
+                          <span lang="zh-Hant" className="select-text ml-1.5 text-[#8a7364]">{item.exampleMeaning}</span>
+                        ) : null}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <button
@@ -472,6 +482,16 @@ export function StudyDeck() {
                     >
                       {readingCopied ? "已" : "音"}
                     </button>
+                    {item.example ? (
+                      <button
+                        type="button"
+                        aria-label={`複製例句 ${item.example}`}
+                        onClick={() => onCopy(item, "example")}
+                        className="h-7 min-w-7 rounded border border-[#e3d2c2] bg-[#fffaf4] px-1 text-[11px] leading-none text-[#5c4a3e]"
+                      >
+                        {exampleCopied ? "已" : "句"}
+                      </button>
+                    ) : null}
                   </div>
                 </li>
               );
@@ -487,7 +507,11 @@ export function StudyDeck() {
               aria-pressed={flipped}
               aria-label={
                 flipped
-                  ? `${card.word}，讀音 ${card.reading}，${card.type}，${card.meaning}。翻回正面`
+                  ? `${card.word}，讀音 ${card.reading}，${card.type}，${card.meaning}${
+                      card.example
+                        ? `。例句 ${card.example}${card.exampleMeaning ? `，${card.exampleMeaning}` : ""}`
+                        : ""
+                    }。翻回正面`
                   : `${card.word}，翻開答案`
               }
               onPointerDown={(event) => {
@@ -542,6 +566,19 @@ export function StudyDeck() {
                       <p lang="zh-Hant" className="select-text text-[1.4rem] font-medium leading-snug break-words">
                         {card.meaning}
                       </p>
+                      {card.example ? (
+                        <div className="border-t border-[#eadfd2] pt-1.5">
+                          <p className="text-[11px] leading-none tracking-[0.14em] text-[#8a7364]">例句</p>
+                          <p lang="ja" className="select-text mt-1 font-kana text-[15px] leading-snug break-words">
+                            {card.example}
+                          </p>
+                          {card.exampleMeaning ? (
+                            <p lang="zh-Hant" className="select-text text-[12px] leading-snug break-words text-[#7c6758]">
+                              {card.exampleMeaning}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : null}
                       {source ? <p className="text-[11px] text-[#8a7364]">{source}</p> : null}
                     </div>
                   </div>
@@ -557,8 +594,24 @@ export function StudyDeck() {
                 {copiedField === "reading" ? "已複製" : "複製讀音"}
               </Button>
             </div>
+            {card.example ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-1.5 h-9 w-full bg-card"
+                onClick={() => onCopy(card, "example")}
+              >
+                {copiedField === "example" ? "已複製" : "複製例句"}
+              </Button>
+            ) : null}
             <p className="sr-only" aria-live="polite">
-              {copiedField === "word" ? `已複製 ${card.word}` : copiedField === "reading" ? `已複製 ${card.reading}` : ""}
+              {copiedField === "word"
+                ? `已複製 ${card.word}`
+                : copiedField === "reading"
+                  ? `已複製 ${card.reading}`
+                  : copiedField === "example"
+                    ? `已複製 ${card.example}`
+                    : ""}
             </p>
             {copyError ? <p className="mt-1 text-[12px] text-[#7a332c]">{copyError}</p> : null}
             <div className="mt-1.5 grid grid-cols-2 gap-2">

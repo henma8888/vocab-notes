@@ -21,6 +21,10 @@ export type VocabCard = {
   reading: string;
   type: string;
   meaning: string;
+  /** Short spoken Japanese sentence. Builtin packs always set this; imports may omit it. */
+  example?: string;
+  /** Traditional Chinese gloss of `example`. */
+  exampleMeaning?: string;
   source: "builtin" | "import";
   batchId?: string;
   date?: string;
