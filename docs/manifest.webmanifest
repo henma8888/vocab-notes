@@ -2,7 +2,7 @@
   "id": "/vocab-notes/",
   "name": "詞卡筆記",
   "short_name": "詞卡",
-  "description": "翻卡自測日語，同埋段落影片教學。複製文字去翻譯 App 聽。",
+  "description": "翻卡自測日語，同埋段落影片教學。讀音旁邊可以讀出日文。",
   "lang": "zh-Hant",
   "start_url": "/vocab-notes/",
   "scope": "/vocab-notes/",

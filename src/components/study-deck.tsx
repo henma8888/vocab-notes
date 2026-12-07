@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { isSpeakControl, SpeakButton, SpeakUnavailableNote, useJapaneseSpeech } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { BUILTIN_CARDS } from "@/data/deck";
 import { saveImportBatches, useImportBatches, type StoredBatch } from "@/lib/batches";
 import { copyText } from "@/lib/copy-text";
+import { deckShortcutAction } from "@/lib/deck-keys";
 import { ALLOWED_TYPES, parseImport, takeNewWords } from "@/lib/import-deck";
 import { reloadLatest } from "@/lib/refresh-app";
+import { vocabWordToSpeak } from "@/lib/speak-ja";
 import { FILTERS, posColor, posGroup, shuffleIds, type FilterId, type VocabCard } from "@/lib/vocab";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +33,7 @@ function batchLabel(batch: { date?: string; theme?: string }) {
 }
 
 export function StudyDeck({ active = true }: { active?: boolean }) {
+  const speech = useJapaneseSpeech();
   const batches = useImportBatches();
   const fileRef = useRef<HTMLInputElement>(null);
   const manageRef = useRef<HTMLDivElement>(null);
@@ -135,25 +139,30 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
   }
 
   useEffect(() => {
+    if (!active) speech.stop();
+  }, [active, speech.stop]);
+
+  useEffect(() => {
     if (!active) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
-      const tag = target.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable) return;
-      if (view === "list") return;
-      if (event.key === "ArrowRight") {
+      const action = deckShortcutAction(event.key, view, {
+        tagName: target.tagName,
+        isContentEditable: target.isContentEditable,
+        role: target.getAttribute("role"),
+      });
+      if (!action) return;
+      if (action === "next") {
         event.preventDefault();
         step(1);
         return;
       }
-      if (event.key === "ArrowLeft") {
+      if (action === "previous") {
         event.preventDefault();
         step(-1);
         return;
       }
-      if (event.key !== " " && event.key !== "Enter") return;
-      if (tag === "BUTTON" || tag === "A" || target.getAttribute("role") === "button") return;
       if (!card) return;
       event.preventDefault();
       setFlippedId((currentId) => (currentId === card.id ? null : card.id));
@@ -289,8 +298,9 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
               {shuffledOrder ? <span className="mt-0.5 block text-[10px] tracking-[0.14em] text-[#7f382e]">隨機</span> : null}
             </p>
           </div>
-          <p className="mt-1 text-[11px] leading-none text-[#7c6758]">複製去翻譯 App 聽讀音</p>
+          <p className="mt-1 text-[11px] leading-none text-[#7c6758]">讀音旁邊撳「讀」，讀出日文</p>
         </header>
+        <SpeakUnavailableNote />
 
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {FILTERS.map((item) => {
@@ -448,9 +458,10 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
               return (
                 <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 border-b border-[#eadfd2] py-1">
                   <div className="min-w-0">
-                    <p className="flex items-baseline gap-1.5">
+                    <p className="flex flex-wrap items-center gap-1.5">
                       <span lang="ja" className="font-word text-[16px] leading-none">{item.word}</span>
                       <span lang="ja" className="font-kana text-[13px] leading-none text-[#3d5670]">{item.reading}</span>
+                      <SpeakButton speechId={`vocab:${item.id}`} text={vocabWordToSpeak(item)} description={item.word} />
                     </p>
                     <p className="mt-0.5 text-[12px] leading-4 break-words">
                       <span className="mr-1" style={{ color: posColor(item.type) }}>{item.type}</span>
@@ -515,9 +526,14 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
                   : `${card.word}，翻開答案`
               }
               onPointerDown={(event) => {
+                if (isSpeakControl(event.target)) return;
                 pointer.current = { x: event.clientX, y: event.clientY };
               }}
               onPointerUp={(event) => {
+                if (isSpeakControl(event.target)) {
+                  pointer.current = null;
+                  return;
+                }
                 const start = pointer.current;
                 pointer.current = null;
                 if (!start) return;
@@ -525,11 +541,12 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
                 toggleFlip();
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  if (!card) return;
-                  setFlippedId((current) => (current === card.id ? null : card.id));
-                }
+                if (event.key !== "Enter" && event.key !== " ") return;
+                if (isSpeakControl(event.target)) return;
+                if (event.target instanceof Element && event.target.closest("button")) return;
+                event.preventDefault();
+                if (!card) return;
+                setFlippedId((current) => (current === card.id ? null : card.id));
               }}
             >
               <div key={card.id} className={cn("card-inner", flipped && "is-flipped")}>
@@ -547,16 +564,19 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
                     <p className="px-3.5 pb-3 text-center text-[11px] text-[#8a7364]">點一下翻面</p>
                   </div>
                 </div>
-                <div className="card-face card-back" aria-hidden={!flipped}>
+                <div className="card-face card-back" aria-hidden={!flipped} inert={!flipped ? true : undefined}>
                   <div className="paper">
                     <div className="flex items-center justify-between px-3.5 pt-3 text-[11px] tracking-[0.14em] text-[#8a7364]">
                       <span>答案</span>
                       <span>點一下翻回</span>
                     </div>
                     <div className="flex flex-1 flex-col justify-center gap-2 px-4 py-2">
-                      <p lang="ja" className="select-text font-kana text-[clamp(1.7rem,8vw,2.2rem)] leading-none tracking-[0.06em] text-[#3d5670] break-words">
-                        {card.reading}
-                      </p>
+                      <div className="flex items-start gap-2">
+                        <p lang="ja" className="min-w-0 flex-1 select-text font-kana text-[clamp(1.7rem,8vw,2.2rem)] leading-none tracking-[0.06em] text-[#3d5670] break-words">
+                          {card.reading}
+                        </p>
+                        <SpeakButton speechId={`vocab:${card.id}`} text={vocabWordToSpeak(card)} description={card.word} />
+                      </div>
                       <span
                         className="w-fit rounded-full px-2 py-0.5 text-[12px] leading-5 text-[#fffaf4]"
                         style={{ backgroundColor: posColor(card.type) }}

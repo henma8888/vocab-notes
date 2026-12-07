@@ -10,8 +10,10 @@ import {
   type LessonLine,
   type VideoLesson,
 } from "@/data/lessons";
+import { SpeakButton, SpeakUnavailableNote, useJapaneseSpeech } from "@/components/speak-button";
 import { resolveLessonId, type AppRoute } from "@/lib/app-route";
 import { copyText } from "@/lib/copy-text";
+import { lessonLineToSpeak, lessonSectionToSpeak } from "@/lib/speak-ja";
 import { cn } from "@/lib/utils";
 
 const SECTION_COLORS = ["#7f382e", "#8d4329", "#556332", "#2a4d66", "#7a4e22", "#5e4460", "#b55248", "#3d5670"];
@@ -52,10 +54,12 @@ function CopyChip({
 
 function LyricLine({
   line,
+  speechId,
   copied,
   onCopy,
 }: {
   line: LessonLine;
+  speechId: string;
   copied: boolean;
   onCopy: () => void;
 }) {
@@ -65,9 +69,12 @@ function LyricLine({
         <p lang="ja" className="select-text text-pretty font-word text-[18px] leading-snug break-words">
           {line.jp}
         </p>
-        <p lang="ja" className="select-text mt-0.5 font-kana text-[13px] leading-snug break-words text-[#3d5670]">
-          {line.reading}
-        </p>
+        <div className="mt-0.5 flex items-start gap-1.5">
+          <p lang="ja" className="min-w-0 flex-1 select-text font-kana text-[13px] leading-snug break-words text-[#3d5670]">
+            {line.reading}
+          </p>
+          <SpeakButton speechId={speechId} text={lessonLineToSpeak(line)} description={line.jp} />
+        </div>
         <p lang="zh-Hant" className="select-text mt-0.5 text-[13px] leading-snug break-words">
           {line.gloss}
         </p>
@@ -84,6 +91,8 @@ function LyricLine({
 }
 
 export function LessonPanel({ route, onNavigate }: { route: AppRoute; onNavigate: (route: AppRoute) => void }) {
+  const speech = useJapaneseSpeech();
+  useEffect(() => () => speech.stop(), [speech.stop]);
   const activeId = route.tab === "lessons" ? resolveLessonId(route.lessonId, LESSONS) : LESSONS[0]?.id ?? null;
   const lesson = LESSONS.find((item) => item.id === activeId) ?? null;
   const [copied, setCopied] = useState<string | null>(null);
@@ -115,8 +124,9 @@ export function LessonPanel({ route, onNavigate }: { route: AppRoute; onNavigate
         </div>
         <h1 className="text-[15px] font-semibold leading-none tracking-[0.08em]">詞卡筆記</h1>
         <p className="row-span-2 text-right text-[13px] leading-tight tabular-nums text-[#7c6758]">{LESSONS.length} 課</p>
-        <p className="mt-1 text-[11px] leading-none text-[#7c6758]">複製歌詞去翻譯 App 聽</p>
+        <p className="mt-1 text-[11px] leading-none text-[#7c6758]">讀音旁邊撳「讀」，讀出日文</p>
       </header>
+      <SpeakUnavailableNote />
 
       <nav aria-label="課堂" className="mt-2.5">
         <ul className="flex flex-wrap gap-1.5">
@@ -312,7 +322,7 @@ function LessonBody({
                   約 {formatSpan(section.startSec, section.endSec)}
                 </span>
               </div>
-              <div className="mt-1.5 flex gap-1.5">
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 <CopyChip
                   label="複製歌詞"
                   copied={copied === lyricKey}
@@ -325,12 +335,18 @@ function LessonBody({
                   ariaLabel={`複製${section.title}讀音`}
                   onClick={() => onCopy(readingKey, sectionReadingText(section))}
                 />
+                <SpeakButton
+                  speechId={`lesson-section:${section.id}`}
+                  text={lessonSectionToSpeak(section)}
+                  description={section.title}
+                />
               </div>
               <div className="mt-1.5">
                 {section.lines.map((line, lineIndex) => (
                   <LyricLine
                     key={`${section.id}-${lineIndex}`}
                     line={line}
+                    speechId={`lesson-line:${section.id}:${lineIndex}`}
                     copied={copied === `line:${section.id}:${lineIndex}`}
                     onCopy={() => onCopy(`line:${section.id}:${lineIndex}`, line.jp)}
                   />

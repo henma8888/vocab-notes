@@ -138,6 +138,12 @@
   inset: 0;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.card-inner:not(.is-flipped) .card-front,
+.card-inner.is-flipped .card-back {
+  pointer-events: auto;
 }
 
 .card-back {
