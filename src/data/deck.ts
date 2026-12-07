@@ -140,6 +140,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "なぜ", reading: "なぜ", meaning: "點解", example: "なぜ言わないの？", exampleMeaning: "點解唔講？" },
     ],
   },
+  {
+    date: "2026-12-07",
+    theme: "秘密同坦白",
+    words: [
+      { type: I_ADJ, word: "怪しい", reading: "あやしい", meaning: "可疑", example: "あいつ、怪しいよ。", exampleMeaning: "嗰個人好可疑。" },
+      { type: I_ADJ, word: "まずい", reading: "まずい", meaning: "不妙（情況）", example: "これ、まずいな。", exampleMeaning: "呢個情況不妙。" },
+      { type: NA_ADJ, word: "正直", reading: "しょうじき", meaning: "誠實／坦白", example: "正直に言って。", exampleMeaning: "老實講啦。" },
+      { type: NA_ADJ, word: "素直", reading: "すなお", meaning: "率直、唔拐彎抹角", example: "素直になりなよ。", exampleMeaning: "率直啲啦。" },
+      { type: VERB, word: "隠す", reading: "かくす", meaning: "隱藏", example: "何を隠してるの？", exampleMeaning: "你匿緊啲咩？" },
+      { type: VERB, word: "バレる", reading: "ばれる", meaning: "被揭穿／穿煲", example: "もうバレてるよ。", exampleMeaning: "已經穿煲喇。" },
+      { type: NOUN, word: "秘密", reading: "ひみつ", meaning: "秘密", example: "これは秘密だ。", exampleMeaning: "呢個係秘密。" },
+      { type: NOUN, word: "本当", reading: "ほんとう", meaning: "真嘅／事實；口語常講「真係？」", example: "本当なの？", exampleMeaning: "係真嘅？" },
+      { type: ADVERBIAL, word: "たぶん", reading: "たぶん", meaning: "大概", example: "たぶん大丈夫。", exampleMeaning: "大概冇事。" },
+      { type: ADVERBIAL, word: "どうせ", reading: "どうせ", meaning: "橫豎／反正", example: "どうせ無理だ。", exampleMeaning: "橫豎都係唔得。" },
+    ],
+  },
 ];
 
 function toCards(
