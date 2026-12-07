@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { StudyDeck } from "@/components/study-deck";
+import { AppShell } from "@/components/app-shell";
 import { cleanRefreshParam, refreshOnceOnOpen } from "@/lib/refresh-app";
 import "@/app/globals.css";
 
@@ -12,7 +12,7 @@ if (!root) throw new Error("找不到頁面根節點");
 
 createRoot(root).render(
   <StrictMode>
-    <StudyDeck />
+    <AppShell />
   </StrictMode>,
 );
 

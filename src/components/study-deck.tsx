@@ -29,7 +29,7 @@ function batchLabel(batch: { date?: string; theme?: string }) {
   return [batch.date, batch.theme].filter(Boolean).join(" · ");
 }
 
-export function StudyDeck() {
+export function StudyDeck({ active = true }: { active?: boolean }) {
   const batches = useImportBatches();
   const fileRef = useRef<HTMLInputElement>(null);
   const manageRef = useRef<HTMLDivElement>(null);
@@ -135,6 +135,7 @@ export function StudyDeck() {
   }
 
   useEffect(() => {
+    if (!active) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
@@ -159,7 +160,7 @@ export function StudyDeck() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [card, step, view]);
+  }, [active, card, step, view]);
 
   async function onCopy(item: VocabCard, field: "word" | "reading" | "example") {
     const text = field === "word" ? item.word : field === "reading" ? item.reading : item.example;
@@ -245,8 +246,7 @@ export function StudyDeck() {
   const source = card ? batchLabel(card) : "";
 
   return (
-    <div className="min-h-dvh bg-[#e4d2bc] text-[#3c2c24]">
-      <main className="notebook mx-auto flex min-h-dvh w-full max-w-[30rem] flex-col pr-3 pl-5 pt-[max(0.7rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-2xl sm:pr-4 sm:pl-6 sm:shadow-[0_18px_44px_rgba(86,52,28,0.16)]">
+    <div role="tabpanel" id="panel-deck" aria-labelledby="tab-deck" className="mt-2.5 flex min-h-0 flex-1 flex-col">
         <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2">
           <div className="row-span-2 grid size-7 place-items-center rounded-[4px] bg-[#7f382e] font-word text-[15px] leading-none text-[#fffaf4]">
             語
@@ -626,7 +626,6 @@ export function StudyDeck() {
         ) : (
           <p className="mt-6 text-center text-sm text-[#7c6758]">這個詞性未有詞。</p>
         )}
-      </main>
     </div>
   );
 }

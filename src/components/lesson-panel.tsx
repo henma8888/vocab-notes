@@ -1,0 +1,370 @@
+import { useEffect, useState } from "react";
+import {
+  LESSONS,
+  formatClock,
+  formatSpan,
+  lessonLyricText,
+  lessonReadingText,
+  sectionLyricText,
+  sectionReadingText,
+  type LessonLine,
+  type VideoLesson,
+} from "@/data/lessons";
+import { resolveLessonId, type AppRoute } from "@/lib/app-route";
+import { copyText } from "@/lib/copy-text";
+import { cn } from "@/lib/utils";
+
+const SECTION_COLORS = ["#7f382e", "#8d4329", "#556332", "#2a4d66", "#7a4e22", "#5e4460", "#b55248", "#3d5670"];
+
+function sectionColor(index: number): string {
+  return SECTION_COLORS[index % SECTION_COLORS.length] ?? "#7f382e";
+}
+
+function scrollToId(id: string) {
+  const node = document.getElementById(id);
+  if (!node) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
+function CopyChip({
+  label,
+  copied,
+  ariaLabel,
+  onClick,
+}: {
+  label: string;
+  copied: boolean;
+  ariaLabel: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className="h-7 shrink-0 cursor-pointer rounded border border-[#e3d2c2] bg-[#fffaf4] px-1.5 text-[11px] leading-none text-[#5c4a3e]"
+    >
+      {copied ? "已複製" : label}
+    </button>
+  );
+}
+
+function LyricLine({
+  line,
+  copied,
+  onCopy,
+}: {
+  line: LessonLine;
+  copied: boolean;
+  onCopy: () => void;
+}) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-1.5 border-t border-[#eadfd2] py-1.5 first:border-t-0 first:pt-0">
+      <div className="min-w-0">
+        <p lang="ja" className="select-text text-pretty font-word text-[18px] leading-snug break-words">
+          {line.jp}
+        </p>
+        <p lang="ja" className="select-text mt-0.5 font-kana text-[13px] leading-snug break-words text-[#3d5670]">
+          {line.reading}
+        </p>
+        <p lang="zh-Hant" className="select-text mt-0.5 text-[13px] leading-snug break-words">
+          {line.gloss}
+        </p>
+        {line.note ? (
+          <p lang="zh-Hant" className="select-text mt-1 text-[12px] leading-relaxed break-words text-[#7c6758]">
+            <span className="mr-1 tracking-[0.14em] text-[#8a7364]">文法</span>
+            {line.note}
+          </p>
+        ) : null}
+      </div>
+      <CopyChip label="複製" copied={copied} ariaLabel={`複製歌詞 ${line.jp}`} onClick={onCopy} />
+    </div>
+  );
+}
+
+export function LessonPanel({ route, onNavigate }: { route: AppRoute; onNavigate: (route: AppRoute) => void }) {
+  const activeId = route.tab === "lessons" ? resolveLessonId(route.lessonId, LESSONS) : LESSONS[0]?.id ?? null;
+  const lesson = LESSONS.find((item) => item.id === activeId) ?? null;
+  const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [showEmbed, setShowEmbed] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  async function onCopy(key: string, text: string) {
+    const ok = await copyText(text);
+    if (!ok) {
+      setCopyError("複製失敗。可以長按文字再複製。");
+      setCopied(null);
+      return;
+    }
+    setCopyError(null);
+    setCopied(key);
+  }
+
+  return (
+    <div role="tabpanel" id="panel-lessons" aria-labelledby="tab-lessons" className="mt-2.5">
+      <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2">
+        <div className="row-span-2 grid size-7 place-items-center rounded-[4px] bg-[#7f382e] font-word text-[15px] leading-none text-[#fffaf4]">
+          語
+        </div>
+        <h1 className="text-[15px] font-semibold leading-none tracking-[0.08em]">詞卡筆記</h1>
+        <p className="row-span-2 text-right text-[13px] leading-tight tabular-nums text-[#7c6758]">{LESSONS.length} 課</p>
+        <p className="mt-1 text-[11px] leading-none text-[#7c6758]">複製歌詞去翻譯 App 聽</p>
+      </header>
+
+      <nav aria-label="課堂" className="mt-2.5">
+        <ul className="flex flex-wrap gap-1.5">
+          {LESSONS.map((item) => {
+            const selected = item.id === lesson?.id;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  aria-current={selected ? "true" : undefined}
+                  onClick={() => onNavigate({ tab: "lessons", lessonId: item.id })}
+                  className={cn(
+                    "flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[13px] leading-none",
+                    selected ? "border-transparent bg-[#7f382e] font-medium text-[#fffaf4]" : "border-[#e3d2c2] bg-[#fffaf4] text-[#3c2c24]",
+                  )}
+                >
+                  {selected ? null : <span className="size-1.5 rounded-full bg-[#7f382e]" />}
+                  {item.listLabel}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {lesson ? <LessonBody lesson={lesson} copied={copied} copyError={copyError} showEmbed={showEmbed} onToggleEmbed={() => setShowEmbed((open) => !open)} onCopy={onCopy} onBack={() => onNavigate({ tab: "deck" })} /> : (
+        <p className="mt-6 text-center text-sm text-[#7c6758]">未有呢課。</p>
+      )}
+    </div>
+  );
+}
+
+function LessonBody({
+  lesson,
+  copied,
+  copyError,
+  showEmbed,
+  onToggleEmbed,
+  onCopy,
+  onBack,
+}: {
+  lesson: VideoLesson;
+  copied: string | null;
+  copyError: string | null;
+  showEmbed: boolean;
+  onToggleEmbed: () => void;
+  onCopy: (key: string, text: string) => void;
+  onBack: () => void;
+}) {
+  return (
+    <article className="mt-2.5">
+      <p className="sr-only" aria-live="polite">
+        {copied ? "已複製" : ""}
+      </p>
+      {copyError ? <p className="mb-2 text-[12px] text-[#7a332c]">{copyError}</p> : null}
+
+      <header className="rounded-xl border border-[#e5d3c0] border-l-[3px] border-l-[#b55248] bg-[#fffaf4] px-3 py-2.5">
+        <h2 lang="ja" className="select-text text-pretty font-word text-[clamp(1.25rem,5.6vw,1.7rem)] leading-tight break-words">
+          {lesson.title}
+        </h2>
+        <p lang="zh-Hant" className="select-text mt-1 text-[14px] leading-snug">
+          {lesson.gloss}
+        </p>
+        <div className="mt-2 rounded-lg bg-[#f6ebdd] px-2.5 py-2">
+          <p className="text-[10px] leading-none tracking-[0.14em] text-[#8a7364]">片上標題</p>
+          {lesson.onScreenTitle.map((line) => (
+            <p key={line} lang="zh-Hant" className="select-text mt-1 text-[14px] leading-snug font-medium">
+              {line}
+            </p>
+          ))}
+          <p lang="zh-Hant" className="select-text mt-1.5 text-[12px] leading-relaxed text-[#5c4a3e]">
+            {lesson.joke}
+          </p>
+          <p lang="zh-Hant" className="select-text text-[12px] leading-relaxed text-[#5c4a3e]">
+            {lesson.cast}
+          </p>
+          <p lang="zh-Hant" className="select-text mt-1 text-[12px] leading-relaxed text-[#7c6758]">
+            {lesson.onScreenCaption}
+          </p>
+        </div>
+        <p lang="zh-Hant" className="select-text mt-2 text-[12px] leading-relaxed text-[#5c4a3e]">
+          {lesson.credit}
+        </p>
+        <p lang="zh-Hant" className="select-text mt-1 text-[12px] leading-relaxed text-[#7c6758]">
+          {lesson.disclaimer}
+        </p>
+        <p className="mt-1 text-[12px] leading-relaxed">
+          來源
+          <a
+            href={lesson.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 text-[#7f382e] underline underline-offset-2"
+          >
+            {lesson.sourceName}（{lesson.sourceHandle}）
+          </a>
+        </p>
+        <a
+          href={lesson.reelUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#7f382e] text-[14px] font-medium text-[#fffaf4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a15b45]"
+        >
+          開 Instagram 原片
+        </a>
+        <p className="mt-1.5 text-[11px] leading-relaxed text-[#8a7364]">
+          片長約 {formatClock(lesson.durationSec)}。時間係大約位置，喺原片拖去嗰度。教到約 {formatClock(lesson.taughtEndSec)}，片尾廣告未收。
+        </p>
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            className="h-9 cursor-pointer rounded-lg border border-[#e3d2c2] bg-[#fffaf4] text-[13px] text-[#3c2c24]"
+            onClick={() => onCopy("lyrics", lessonLyricText(lesson))}
+          >
+            {copied === "lyrics" ? "已複製" : "複製全部歌詞"}
+          </button>
+          <button
+            type="button"
+            className="h-9 cursor-pointer rounded-lg border border-[#e3d2c2] bg-[#fffaf4] text-[13px] text-[#3c2c24]"
+            onClick={() => onCopy("readings", lessonReadingText(lesson))}
+          >
+            {copied === "readings" ? "已複製" : "複製全部讀音"}
+          </button>
+        </div>
+        <button
+          type="button"
+          className="mt-1.5 h-8 w-full cursor-pointer text-[12px] text-[#7c6758] underline-offset-2 hover:underline"
+          aria-expanded={showEmbed}
+          onClick={onToggleEmbed}
+        >
+          {showEmbed ? "收起頁面入面嘅原片" : "頁面入面睇原片"}
+        </button>
+        {showEmbed ? (
+          <div className="mt-1.5">
+            <iframe
+              title={`${lesson.sourceName} Instagram 原片`}
+              src={lesson.embedUrl}
+              className="h-[28rem] w-full rounded-lg border border-[#e3d2c2] bg-white"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="fullscreen; encrypted-media; picture-in-picture"
+            />
+            <p className="mt-1 text-[11px] leading-relaxed text-[#8a7364]">播唔到就用上面個連結。片留喺 Instagram，呢度唔存放影片。</p>
+          </div>
+        ) : null}
+      </header>
+
+      <div className="mt-2.5 flex flex-wrap gap-1.5" aria-label="段落">
+        {lesson.sections.map((section, index) => (
+          <button
+            key={section.id}
+            type="button"
+            onClick={() => scrollToId(`lesson-section-${section.id}`)}
+            className="flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#e3d2c2] bg-[#fffaf4] px-2.5 text-[12px] leading-none text-[#3c2c24]"
+          >
+            <span className="size-1.5 rounded-full" style={{ backgroundColor: sectionColor(index) }} />
+            {index + 1} {section.chip}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => scrollToId("lesson-grammar")}
+          className="flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#e3d2c2] bg-[#fffaf4] px-2.5 text-[12px] leading-none text-[#3c2c24]"
+        >
+          <span className="size-1.5 rounded-full bg-[#556332]" />
+          文法
+        </button>
+      </div>
+
+      <div className="mt-2.5 space-y-2">
+        {lesson.sections.map((section, index) => {
+          const color = sectionColor(index);
+          const lyricKey = `section-lyric:${section.id}`;
+          const readingKey = `section-reading:${section.id}`;
+          return (
+            <section
+              key={section.id}
+              id={`lesson-section-${section.id}`}
+              className="scroll-mt-4 rounded-xl border border-[#e5d3c0] bg-[#fffaf4] px-3 py-2.5"
+              style={{ borderLeftWidth: 3, borderLeftColor: color }}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="flex min-w-0 items-center gap-1.5 text-[14px] leading-snug font-medium">
+                  <span
+                    className="grid size-5 shrink-0 place-items-center rounded-full text-[11px] leading-none text-[#fffaf4]"
+                    style={{ backgroundColor: color }}
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="break-words">{section.title}</span>
+                </h3>
+                <span className="shrink-0 rounded-full bg-[#f3e4d4] px-2 py-0.5 text-[11px] leading-5 tabular-nums text-[#7f382e]">
+                  約 {formatSpan(section.startSec, section.endSec)}
+                </span>
+              </div>
+              <div className="mt-1.5 flex gap-1.5">
+                <CopyChip
+                  label="複製歌詞"
+                  copied={copied === lyricKey}
+                  ariaLabel={`複製${section.title}歌詞`}
+                  onClick={() => onCopy(lyricKey, sectionLyricText(section))}
+                />
+                <CopyChip
+                  label="複製讀音"
+                  copied={copied === readingKey}
+                  ariaLabel={`複製${section.title}讀音`}
+                  onClick={() => onCopy(readingKey, sectionReadingText(section))}
+                />
+              </div>
+              <div className="mt-1.5">
+                {section.lines.map((line, lineIndex) => (
+                  <LyricLine
+                    key={`${section.id}-${lineIndex}`}
+                    line={line}
+                    copied={copied === `line:${section.id}:${lineIndex}`}
+                    onCopy={() => onCopy(`line:${section.id}:${lineIndex}`, line.jp)}
+                  />
+                ))}
+              </div>
+              {section.note ? (
+                <p lang="zh-Hant" className="select-text mt-1.5 rounded-md bg-[#f6ebdd] px-2 py-1.5 text-[12px] leading-relaxed text-[#5c4a3e]">
+                  {section.note}
+                </p>
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
+
+      <section id="lesson-grammar" className="scroll-mt-4 mt-2 rounded-xl border border-[#e5d3c0] border-l-[3px] border-l-[#556332] bg-[#fffaf4] px-3 py-2.5">
+        <h3 className="text-[14px] font-medium">想記住嘅文法</h3>
+        <ul className="mt-1.5 space-y-1.5">
+          {lesson.grammar.map((point) => (
+            <li key={point.title} className="text-[13px] leading-relaxed">
+              <p lang="ja" className="select-text font-medium text-[#2a4d66]">
+                {point.title}
+              </p>
+              <p lang="zh-Hant" className="select-text text-[#5c4a3e]">
+                {point.detail}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <button type="button" className="mt-3 h-9 w-full cursor-pointer text-[13px] text-[#7c6758] underline-offset-2 hover:underline" onClick={onBack}>
+        返去詞卡
+      </button>
+    </article>
+  );
+}
