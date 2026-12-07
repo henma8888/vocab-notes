@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LessonPanel } from "@/components/lesson-panel";
 import { Notebook } from "@/components/notebook";
+import { JapaneseSpeechProvider } from "@/components/speak-button";
 import { SiteTabs } from "@/components/site-tabs";
 import { StudyDeck } from "@/components/study-deck";
 import { parseHash, urlHashForRoute, type AppRoute } from "@/lib/app-route";
@@ -34,12 +35,14 @@ export function AppShell() {
   const onDeck = route.tab === "deck";
 
   return (
-    <Notebook>
-      <SiteTabs active={onDeck ? "deck" : "lessons"} onNavigate={navigate} />
-      <div className={onDeck ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-        <StudyDeck active={onDeck} />
-      </div>
-      {onDeck ? null : <LessonPanel route={route} onNavigate={navigate} />}
-    </Notebook>
+    <JapaneseSpeechProvider>
+      <Notebook>
+        <SiteTabs active={onDeck ? "deck" : "lessons"} onNavigate={navigate} />
+        <div className={onDeck ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+          <StudyDeck active={onDeck} />
+        </div>
+        {onDeck ? null : <LessonPanel route={route} onNavigate={navigate} />}
+      </Notebook>
+    </JapaneseSpeechProvider>
   );
 }
