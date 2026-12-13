@@ -14,6 +14,7 @@ const MAX_WORDS = 400;
 const MAX_WORD = 40;
 const MAX_READING = 60;
 const MAX_MEANING = 120;
+const MAX_EXAMPLE = 120;
 const MAX_THEME = 40;
 
 export type ImportedWord = {
@@ -21,6 +22,10 @@ export type ImportedWord = {
   reading: string;
   type: string;
   meaning: string;
+  /** Optional. Omitted when the file does not include it. */
+  example?: string;
+  /** Optional Traditional Chinese gloss of `example`. */
+  exampleMeaning?: string;
 };
 
 export type ImportSuccess = {
@@ -78,6 +83,29 @@ function readField(
     errors.push(`第 ${index} 個詞的 ${label} 是空白。`);
     return null;
   }
+  if ([...trimmed].length > max) {
+    errors.push(`第 ${index} 個詞的 ${label} 最長 ${max} 字。`);
+    return null;
+  }
+  return trimmed;
+}
+
+function readOptionalField(
+  entry: Record<string, unknown>,
+  key: "example" | "exampleMeaning",
+  label: string,
+  index: number,
+  max: number,
+  errors: string[],
+): string | undefined | null {
+  if (!(key in entry) || entry[key] == null || entry[key] === "") return undefined;
+  const value = entry[key];
+  if (typeof value !== "string") {
+    errors.push(`第 ${index} 個詞的 ${label} 必須是文字。`);
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
   if ([...trimmed].length > max) {
     errors.push(`第 ${index} 個詞的 ${label} 最長 ${max} 字。`);
     return null;
@@ -164,6 +192,8 @@ export function parseImport(text: string): ImportResult {
     const word = readField(record, "word", "word", position, MAX_WORD, errors);
     const reading = readField(record, "reading", "reading", position, MAX_READING, errors);
     const meaning = readField(record, "meaning", "meaning", position, MAX_MEANING, errors);
+    const example = readOptionalField(record, "example", "example", position, MAX_EXAMPLE, errors);
+    const exampleMeaning = readOptionalField(record, "exampleMeaning", "exampleMeaning", position, MAX_EXAMPLE, errors);
 
     let type: string | null = null;
     if (typeof record.type !== "string") {
@@ -177,8 +207,15 @@ export function parseImport(text: string): ImportResult {
       }
     }
 
-    if (word && reading && type && meaning) {
-      words.push({ word, reading, type, meaning });
+    if (word && reading && type && meaning && example !== null && exampleMeaning !== null) {
+      words.push({
+        word,
+        reading,
+        type,
+        meaning,
+        ...(example ? { example } : {}),
+        ...(exampleMeaning ? { exampleMeaning } : {}),
+      });
     }
   }
 

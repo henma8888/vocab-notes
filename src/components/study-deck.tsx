@@ -1,15 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type UIEvent } from "react";
+import { JsonTemplate } from "@/components/json-template";
 import { isSpeakControl, SpeakButton, SpeakUnavailableNote, useJapaneseSpeech } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { BUILTIN_CARDS } from "@/data/deck";
+import { VOCAB_TEMPLATE_JSON } from "@/data/templates";
 import { saveImportBatches, useImportBatches, type StoredBatch } from "@/lib/batches";
 import { copyText } from "@/lib/copy-text";
 import { deckShortcutAction } from "@/lib/deck-keys";
 import { ALLOWED_TYPES, parseImport, takeNewWords } from "@/lib/import-deck";
 import { reloadLatest } from "@/lib/refresh-app";
 import { vocabWordToSpeak } from "@/lib/speak-ja";
+import {
+  cardsMatchingFilter,
+  readBrowserStudyPlace,
+  resolveStudyPlace,
+  writeBrowserStudyPlace,
+  type StudyPlace,
+} from "@/lib/study-place";
 import { FILTERS, posColor, posGroup, shuffleIds, type FilterId, type VocabCard } from "@/lib/vocab";
 import { cn } from "@/lib/utils";
 
@@ -32,23 +41,39 @@ function batchLabel(batch: { date?: string; theme?: string }) {
   return [batch.date, batch.theme].filter(Boolean).join(" · ");
 }
 
+function firstVisibleCardIndex(list: HTMLElement): number | null {
+  const rows = list.querySelectorAll<HTMLElement>("[data-card-index]");
+  const edge = list.getBoundingClientRect().top + 4;
+  for (const row of rows) {
+    const raw = row.dataset.cardIndex;
+    if (raw == null || !/^\d+$/.test(raw)) continue;
+    if (row.getBoundingClientRect().bottom > edge) return Number(raw);
+  }
+  return null;
+}
+
 export function StudyDeck({ active = true }: { active?: boolean }) {
   const speech = useJapaneseSpeech();
   const batches = useImportBatches();
   const fileRef = useRef<HTMLInputElement>(null);
   const manageRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const [savedPlace] = useState(readBrowserStudyPlace);
+  const listScrollRef = useRef(savedPlace?.view === "list" ? savedPlace.listScroll : 0);
+  const restoreListScroll = useRef(savedPlace?.view === "list");
+  const ignoreListScroll = useRef(false);
+  const scrollTimer = useRef<number | null>(null);
+  const placeRef = useRef<StudyPlace | null>(null);
 
-  const [filter, setFilter] = useState<FilterId>("all");
+  const [filter, setFilter] = useState<FilterId>(savedPlace?.filter ?? "all");
   const [shuffledOrder, setShuffledOrder] = useState<string[] | null>(null);
-  const [index, setIndex] = useState(0);
-  const [flippedId, setFlippedId] = useState<string | null>(null);
   const [copied, setCopied] = useState<{ id: string; field: "word" | "reading" | "example" } | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [showFormat, setShowFormat] = useState(false);
   const [showManage, setShowManage] = useState(false);
-  const [view, setView] = useState<"card" | "list">("card");
+  const [view, setView] = useState<"card" | "list">(savedPlace?.view === "list" ? "list" : "card");
   const [refreshLabel, setRefreshLabel] = useState("重新整理");
 
   const allCards = useMemo(() => {
@@ -59,6 +84,8 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
         reading: word.reading,
         type: word.type,
         meaning: word.meaning,
+        ...(word.example ? { example: word.example } : {}),
+        ...(word.exampleMeaning ? { exampleMeaning: word.exampleMeaning } : {}),
         source: "import" as const,
         batchId: batch.id,
         date: batch.date,
@@ -77,9 +104,10 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
     return tally;
   }, [allCards]);
 
-  const filtered = useMemo(
-    () => allCards.filter((card) => filter === "all" || posGroup(card.type) === filter),
-    [allCards, filter],
+  const filtered = useMemo(() => cardsMatchingFilter(allCards, filter), [allCards, filter]);
+  const [index, setIndex] = useState(() => resolveStudyPlace(cardsMatchingFilter(allCards, savedPlace?.filter ?? "all"), savedPlace).index);
+  const [flippedId, setFlippedId] = useState<string | null>(
+    () => resolveStudyPlace(cardsMatchingFilter(allCards, savedPlace?.filter ?? "all"), savedPlace).flippedId,
   );
 
   const cards = useMemo(() => {
@@ -104,12 +132,22 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
   const flipped = Boolean(card && flippedId === card.id);
   const importCount = allCards.length - BUILTIN_CARDS.length;
 
+  function resetListScroll() {
+    listScrollRef.current = 0;
+    const list = listRef.current;
+    if (!list) return;
+    ignoreListScroll.current = true;
+    list.scrollTop = 0;
+    ignoreListScroll.current = false;
+  }
+
   function selectFilter(next: FilterId) {
     setFilter(next);
     setIndex(0);
     setCopyError(null);
+    resetListScroll();
     if (shuffledOrder) {
-      const nextCards = allCards.filter((item) => next === "all" || posGroup(item.type) === next);
+      const nextCards = cardsMatchingFilter(allCards, next);
       setShuffledOrder(shuffleIds(nextCards.map((item) => item.id)));
     }
   }
@@ -117,6 +155,7 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
   function toggleShuffle() {
     setIndex(0);
     setCopyError(null);
+    resetListScroll();
     setShuffledOrder((current) => (current ? null : shuffleIds(filtered.map((item) => item.id))));
   }
 
@@ -247,15 +286,68 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
       return;
     }
     setIndex(0);
+    resetListScroll();
     setNotice({ kind: "ok", text: emptyMessage });
     if (next.length === 0) setShowManage(false);
+  }
+
+  const canonicalIndex = card ? filtered.findIndex((item) => item.id === card.id) : -1;
+  placeRef.current = card
+    ? {
+        cardId: card.id,
+        word: card.word,
+        reading: card.reading,
+        type: card.type,
+        meaning: card.meaning,
+        index: canonicalIndex >= 0 ? canonicalIndex : safeIndex,
+        view,
+        flipped: view === "card" && flipped,
+        filter,
+        listScroll: listScrollRef.current,
+      }
+    : null;
+
+  useEffect(() => {
+    if (placeRef.current) writeBrowserStudyPlace(placeRef.current);
+  }, [card?.id, view, filter, flipped, safeIndex]);
+
+  useEffect(
+    () => () => {
+      if (scrollTimer.current != null) window.clearTimeout(scrollTimer.current);
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    if (!active || view !== "list") return;
+    const list = listRef.current;
+    if (!list || !restoreListScroll.current) return;
+    ignoreListScroll.current = true;
+    list.scrollTop = listScrollRef.current;
+    restoreListScroll.current = false;
+    ignoreListScroll.current = false;
+  }, [active, view, cards]);
+
+  function onListScroll(event: UIEvent<HTMLUListElement>) {
+    const list = event.currentTarget;
+    listScrollRef.current = list.scrollTop;
+    if (ignoreListScroll.current) return;
+    const next = firstVisibleCardIndex(list);
+    if (next != null) setIndex((current) => (current === next ? current : next));
+    if (scrollTimer.current != null) window.clearTimeout(scrollTimer.current);
+    scrollTimer.current = window.setTimeout(() => {
+      scrollTimer.current = null;
+      const place = placeRef.current;
+      if (!place) return;
+      writeBrowserStudyPlace({ ...place, listScroll: listScrollRef.current });
+    }, 200);
   }
 
   const copiedField = copied?.id === card?.id ? copied.field : null;
   const source = card ? batchLabel(card) : "";
 
   return (
-    <div role="tabpanel" id="panel-deck" aria-labelledby="tab-deck" className="mt-2.5 flex min-h-0 flex-1 flex-col">
+    <div role="tabpanel" id="panel-deck" aria-labelledby="tab-deck" className="mt-2.5 flex min-h-0 flex-1 flex-col overflow-y-auto">
         <header className="grid grid-cols-[auto_1fr_auto] items-center gap-x-2">
           <div className="row-span-2 grid size-7 place-items-center rounded-[4px] bg-[#7f382e] font-word text-[15px] leading-none text-[#fffaf4]">
             語
@@ -447,16 +539,16 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
         ) : null}
 
         {view === "list" ? (
-          <div className="mt-2 flex min-h-0 flex-1 flex-col">
+          <div className="mt-2 flex min-h-48 flex-1 flex-col">
           {copyError ? <p className="mb-1 text-[12px] text-[#7a332c]">{copyError}</p> : null}
-          <ul className="min-h-0 flex-1 overflow-y-auto border-t border-[#e5d3c0]" aria-label="詞表">
+          <ul ref={listRef} onScroll={onListScroll} className="min-h-0 flex-1 overflow-y-auto border-t border-[#e5d3c0]" aria-label="詞表">
             {cards.length === 0 ? <li className="py-2 text-center text-[13px] text-[#7c6758]">這個詞性未有詞。</li> : null}
-            {cards.map((item) => {
+            {cards.map((item, itemIndex) => {
               const wordCopied = copied?.id === item.id && copied.field === "word";
               const readingCopied = copied?.id === item.id && copied.field === "reading";
               const exampleCopied = copied?.id === item.id && copied.field === "example";
               return (
-                <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 border-b border-[#eadfd2] py-1">
+                <li key={item.id} data-card-index={itemIndex} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 border-b border-[#eadfd2] py-1">
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-1.5">
                       <span lang="ja" className="font-word text-[16px] leading-none">{item.word}</span>
@@ -646,6 +738,13 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
         ) : (
           <p className="mt-6 text-center text-sm text-[#7c6758]">這個詞性未有詞。</p>
         )}
+        <JsonTemplate
+          id="vocab-json-template"
+          title="詞卡 JSON 模版"
+          hint="複製呢段，改好再用上面「匯入」。example、exampleMeaning 可省略。匯入嘅詞只留喺呢部機。"
+          json={VOCAB_TEMPLATE_JSON}
+          downloadHref={`${import.meta.env?.BASE_URL ?? ""}vocab-template.json`}
+        />
     </div>
   );
 }
