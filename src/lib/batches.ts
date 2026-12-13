@@ -11,6 +11,8 @@ export type StoredWord = {
   reading: string;
   type: string;
   meaning: string;
+  example?: string;
+  exampleMeaning?: string;
 };
 
 export type StoredBatch = {
@@ -38,16 +40,35 @@ function getServerSnapshot() {
   return "";
 }
 
-function isWord(value: unknown): value is StoredWord {
-  if (!value || typeof value !== "object") return false;
+function optionalText(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
+}
+
+function toWord(value: unknown): StoredWord | null {
+  if (!value || typeof value !== "object") return null;
   const word = value as Partial<StoredWord>;
-  return (
-    typeof word.id === "string" &&
-    typeof word.word === "string" &&
-    typeof word.reading === "string" &&
-    typeof word.type === "string" &&
-    typeof word.meaning === "string"
-  );
+  if (
+    typeof word.id !== "string" ||
+    typeof word.word !== "string" ||
+    typeof word.reading !== "string" ||
+    typeof word.type !== "string" ||
+    typeof word.meaning !== "string"
+  ) {
+    return null;
+  }
+  const example = optionalText(word.example);
+  const exampleMeaning = optionalText(word.exampleMeaning);
+  return {
+    id: word.id,
+    word: word.word,
+    reading: word.reading,
+    type: word.type,
+    meaning: word.meaning,
+    ...(example ? { example } : {}),
+    ...(exampleMeaning ? { exampleMeaning } : {}),
+  };
 }
 
 export function parseStoredBatches(raw: string): StoredBatch[] {
@@ -59,7 +80,10 @@ export function parseStoredBatches(raw: string): StoredBatch[] {
       if (!entry || typeof entry !== "object") return [];
       const batch = entry as Partial<StoredBatch>;
       if (typeof batch.id !== "string" || !Array.isArray(batch.words)) return [];
-      const words = batch.words.filter(isWord);
+      const words = batch.words.flatMap((entry) => {
+        const word = toWord(entry);
+        return word ? [word] : [];
+      });
       if (words.length === 0) return [];
       return [
         {
