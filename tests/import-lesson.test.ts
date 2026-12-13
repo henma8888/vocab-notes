@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { JsonTemplate } from "../src/components/json-template";
 import { LESSON_TEMPLATE_JSON, VOCAB_TEMPLATE_JSON } from "../src/data/templates";
 import { parseStoredBatches } from "../src/lib/batches";
 import { parseImport, takeNewWords } from "../src/lib/import-deck";
@@ -158,6 +161,29 @@ describe("vocab template", () => {
     );
     assert.equal(stored[0]?.words[0]?.example, "袋はどこ？");
     assert.equal(stored[0]?.words[0]?.exampleMeaning, "袋喺邊？");
+  });
+});
+
+describe("json templates", () => {
+  it("keeps the title and stays collapsed until opened", () => {
+    const html = renderToStaticMarkup(
+      createElement(JsonTemplate, {
+        id: "vocab-json-template",
+        title: "詞卡 JSON 模版",
+        hint: "複製呢段",
+        json: '{\n  "word": "見る"\n}',
+        downloadHref: "vocab-template.json",
+      }),
+    );
+    assert.match(html, /詞卡 JSON 模版/);
+    assert.match(html, /打開/);
+    assert.match(html, /aria-expanded="false"/);
+    assert.equal(html.includes("見る"), false);
+    assert.equal(html.includes("複製模版"), false);
+    assert.equal(html.includes("下載"), false);
+    const source = readFileSync("src/components/json-template.tsx", "utf8");
+    assert.match(source, /收起/);
+    assert.match(source, /useState\(false\)/);
   });
 });
 

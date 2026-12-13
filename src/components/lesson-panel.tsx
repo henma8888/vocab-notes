@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { JsonTemplate } from "@/components/json-template";
+import { JsonTemplate, revealJsonTemplate } from "@/components/json-template";
 import { SpeakButton, SpeakUnavailableNote, useJapaneseSpeech } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -205,7 +205,7 @@ export function LessonPanel({ route, onNavigate }: { route: AppRoute; onNavigate
         <button
           type="button"
           className="h-9 cursor-pointer px-1 text-[12px] text-[#7c6758] underline-offset-2 hover:underline"
-          onClick={() => scrollToId("lesson-json-template")}
+          onClick={() => revealJsonTemplate("lesson-json-template")}
         >
           頁底模版
         </button>
