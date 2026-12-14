@@ -156,6 +156,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "どうせ", reading: "どうせ", meaning: "橫豎／反正", example: "どうせ無理だ。", exampleMeaning: "橫豎都係唔得。" },
     ],
   },
+  {
+    date: "2026-12-14",
+    theme: "拜託同道歉",
+    words: [
+      { type: I_ADJ, word: "恥ずかしい", reading: "はずかしい", meaning: "尷尬／害羞", example: "恥ずかしいよ。", exampleMeaning: "好尷尬。" },
+      { type: I_ADJ, word: "寂しい", reading: "さびしい", meaning: "寂寞", example: "一人だと寂しい。", exampleMeaning: "一個人好寂寞。" },
+      { type: NA_ADJ, word: "迷惑", reading: "めいわく", meaning: "麻煩／打擾", example: "迷惑かけたな。", exampleMeaning: "麻煩到你喇。" },
+      { type: NA_ADJ, word: "必要", reading: "ひつよう", meaning: "必要", example: "それは必要ない。", exampleMeaning: "嗰樣唔需要。" },
+      { type: VERB, word: "頼む", reading: "たのむ", meaning: "拜託", example: "頼む、助けて。", exampleMeaning: "拜託，救我。" },
+      { type: VERB, word: "謝る", reading: "あやまる", meaning: "道歉", example: "ちゃんと謝れ。", exampleMeaning: "好好道歉。" },
+      { type: NOUN, word: "返事", reading: "へんじ", meaning: "回覆", example: "返事してよ。", exampleMeaning: "回覆我啦。" },
+      { type: NOUN, word: "お願い", reading: "おねがい", meaning: "請求／拜託", example: "お願いがある。", exampleMeaning: "我有事拜託你。" },
+      { type: ADVERBIAL, word: "ごめん", reading: "ごめん", meaning: "對唔住", example: "ごめん、遅れた。", exampleMeaning: "對唔住，遲咗。" },
+      { type: ADVERBIAL, word: "よろしく", reading: "よろしく", meaning: "請多關照", example: "これからよろしく。", exampleMeaning: "以後請多關照。" },
+    ],
+  },
 ];
 
 function toCards(
