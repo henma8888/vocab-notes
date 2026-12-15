@@ -172,6 +172,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "よろしく", reading: "よろしく", meaning: "請多關照", example: "これからよろしく。", exampleMeaning: "以後請多關照。" },
     ],
   },
+  {
+    date: "2026-12-15",
+    theme: "鼓勵同努力",
+    words: [
+      { type: I_ADJ, word: "すごい", reading: "すごい", meaning: "好勁／厲害", example: "すごい、できた！", exampleMeaning: "好勁，做到喇！" },
+      { type: I_ADJ, word: "危ない", reading: "あぶない", meaning: "危險", example: "危ない、逃げろ！", exampleMeaning: "危險，快走！" },
+      { type: NA_ADJ, word: "大事", reading: "だいじ", meaning: "重要", example: "大事な話がある。", exampleMeaning: "我有重要嘢講。" },
+      { type: NA_ADJ, word: "安心", reading: "あんしん", meaning: "放心", example: "もう安心だよ。", exampleMeaning: "可以放心喇。" },
+      { type: VERB, word: "頑張る", reading: "がんばる", meaning: "努力／加油", example: "一緒に頑張ろう。", exampleMeaning: "一齊努力啦。" },
+      { type: VERB, word: "諦める", reading: "あきらめる", meaning: "放棄", example: "諦めるなよ。", exampleMeaning: "唔好放棄。" },
+      { type: NOUN, word: "夢", reading: "ゆめ", meaning: "夢想", example: "夢を諦めない。", exampleMeaning: "唔好放棄夢想。" },
+      { type: NOUN, word: "仲間", reading: "なかま", meaning: "同伴", example: "お前は仲間だ。", exampleMeaning: "你係我哋嘅同伴。" },
+      { type: ADVERBIAL, word: "もちろん", reading: "もちろん", meaning: "當然", example: "もちろん行くよ。", exampleMeaning: "當然會去。" },
+      { type: ADVERBIAL, word: "やっと", reading: "やっと", meaning: "終於", example: "やっと会えた。", exampleMeaning: "終於見到喇。" },
+    ],
+  },
 ];
 
 function toCards(
