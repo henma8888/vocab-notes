@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type UIEvent } from "react";
 import { JsonTemplate } from "@/components/json-template";
+import { ListReadAloud, type ReadAloudMark } from "@/components/read-aloud-bar";
 import { isSpeakControl, SpeakButton, SpeakUnavailableNote, useJapaneseSpeech } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { BUILTIN_CARDS } from "@/data/deck";
@@ -11,6 +12,7 @@ import { copyText } from "@/lib/copy-text";
 import { deckShortcutAction } from "@/lib/deck-keys";
 import { ALLOWED_TYPES, parseImport, takeNewWords } from "@/lib/import-deck";
 import { reloadLatest } from "@/lib/refresh-app";
+import { findCardIndex } from "@/lib/read-aloud";
 import { vocabWordToSpeak } from "@/lib/speak-ja";
 import {
   cardsMatchingFilter,
@@ -75,6 +77,7 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
   const [showManage, setShowManage] = useState(false);
   const [view, setView] = useState<"card" | "list">(savedPlace?.view === "list" ? "list" : "card");
   const [refreshLabel, setRefreshLabel] = useState("重新整理");
+  const [readMark, setReadMark] = useState<ReadAloudMark>({ playing: false, cursor: null });
 
   const allCards = useMemo(() => {
     const imported: VocabCard[] = batches.flatMap((batch) =>
@@ -180,6 +183,11 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
   useEffect(() => {
     if (!active) speech.stop();
   }, [active, speech.stop]);
+
+  useEffect(() => {
+    if (view === "list") return;
+    setReadMark({ playing: false, cursor: null });
+  }, [view]);
 
   useEffect(() => {
     if (!active) return;
@@ -327,6 +335,16 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
     restoreListScroll.current = false;
     ignoreListScroll.current = false;
   }, [active, view, cards]);
+
+  const readingIndex =
+    readMark.playing && readMark.cursor && view === "list" ? findCardIndex(cards, readMark.cursor) : null;
+  const resumeIndex =
+    readingIndex == null && readMark.cursor && view === "list" ? findCardIndex(cards, readMark.cursor) : null;
+  useEffect(() => {
+    if (readingIndex == null) return;
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-card-index="${readingIndex}"]`);
+    row?.scrollIntoView({ block: "nearest" });
+  }, [readingIndex]);
 
   function onListScroll(event: UIEvent<HTMLUListElement>) {
     const list = event.currentTarget;
@@ -540,6 +558,9 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
 
         {view === "list" ? (
           <div className="mt-2 flex min-h-48 flex-1 flex-col">
+          {speech.support === "ready" ? (
+            <ListReadAloud cards={cards} fullDeck={allCards} enabled={active} onMark={setReadMark} />
+          ) : null}
           {copyError ? <p className="mb-1 text-[12px] text-[#7a332c]">{copyError}</p> : null}
           <ul ref={listRef} onScroll={onListScroll} className="min-h-0 flex-1 overflow-y-auto border-t border-[#e5d3c0]" aria-label="詞表">
             {cards.length === 0 ? <li className="py-2 text-center text-[13px] text-[#7c6758]">這個詞性未有詞。</li> : null}
@@ -547,8 +568,19 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
               const wordCopied = copied?.id === item.id && copied.field === "word";
               const readingCopied = copied?.id === item.id && copied.field === "reading";
               const exampleCopied = copied?.id === item.id && copied.field === "example";
+              const playingHere = readingIndex === itemIndex;
+              const resumeHere = resumeIndex === itemIndex;
               return (
-                <li key={item.id} data-card-index={itemIndex} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 border-b border-[#eadfd2] py-1">
+                <li
+                  key={item.id}
+                  data-card-index={itemIndex}
+                  aria-current={playingHere ? "true" : undefined}
+                  className={cn(
+                    "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-1.5 border-b border-[#eadfd2] py-1",
+                    playingHere && "bg-[#f0d3b4] shadow-[inset_3px_0_0_#7f382e]",
+                    resumeHere && "shadow-[inset_3px_0_0_#7f382e]",
+                  )}
+                >
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-1.5">
                       <span lang="ja" className="font-word text-[16px] leading-none">{item.word}</span>

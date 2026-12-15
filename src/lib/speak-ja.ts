@@ -20,6 +20,7 @@ export type UtteranceLike = {
   text: string;
   lang: string;
   voice: JapaneseVoice | null;
+  rate?: number;
   onend: (() => void) | null;
   onerror: ((event?: { error?: string }) => void) | null;
 };
@@ -103,12 +104,27 @@ export function speechSupport(input: {
   return "no-voice";
 }
 
+export type SpeechRequest = {
+  text: string;
+  onend: () => void;
+  onerror: () => void;
+  /** Defaults to Japanese. */
+  lang?: string;
+  /** Defaults to 1. Clamped to a range browsers accept. */
+  rate?: number;
+  /**
+   * Omit to pick a Japanese voice.
+   * Pass null to keep the language tag and let the browser pick.
+   */
+  voice?: JapaneseVoice | null;
+};
+
 export type SpeechPort = {
   supported: boolean;
   getVoices: () => readonly JapaneseVoice[];
   voicesSettled: () => boolean;
   cancel: () => void;
-  speak: (handle: { text: string; onend: () => void; onerror: () => void }) => void;
+  speak: (handle: SpeechRequest) => void;
   subscribeVoices: (listener: () => void) => () => void;
   dispose: () => void;
 };
@@ -153,6 +169,7 @@ export function createSpeechPort(
   let token = 0;
   let settled = engine.getVoices().length > 0;
   let stopKeepAlive: (() => void) | null = null;
+  let active: { token: number; fail: () => void } | null = null;
   const listeners = new Set<() => void>();
 
   const notify = () => {
@@ -195,15 +212,29 @@ export function createSpeechPort(
     cancel() {
       token += 1;
       clearKeepAlive();
+      const previous = active;
+      active = null;
       try {
         engine.cancel();
       } catch {
         // Already idle.
       }
+      try {
+        previous?.fail();
+      } catch {
+        // The interrupted caller must not block the engine reset.
+      }
     },
     speak(handle) {
+      const previous = active;
       const myToken = ++token;
       clearKeepAlive();
+      active = { token: myToken, fail: handle.onerror };
+      try {
+        previous?.fail();
+      } catch {
+        // Replacing speech should still start the new utterance.
+      }
       try {
         engine.cancel();
       } catch {
@@ -215,18 +246,26 @@ export function createSpeechPort(
         if (myToken !== token || finished) return;
         attempts += 1;
         const utterance = createUtterance(handle.text);
-        utterance.lang = JA_LANG;
-        const voice = preferredJapaneseVoice(engine.getVoices());
+        utterance.lang = handle.lang ?? JA_LANG;
+        if (typeof handle.rate === "number" && Number.isFinite(handle.rate)) {
+          try {
+            utterance.rate = Math.min(2, Math.max(0.5, handle.rate));
+          } catch {
+            // A stand-in utterance may reject rate. The language tag still applies.
+          }
+        }
+        const voice = handle.voice === undefined ? preferredJapaneseVoice(engine.getVoices()) : handle.voice;
         if (voice) {
           try {
             utterance.voice = voice;
           } catch {
-            // A stand-in voice object is not a SpeechSynthesisVoice. lang ja-JP still selects Japanese.
+            // A stand-in voice object is not a SpeechSynthesisVoice. The language tag still selects a voice.
           }
         }
         utterance.onend = () => {
           if (myToken !== token || finished) return;
           finished = true;
+          if (active?.token === myToken) active = null;
           clearKeepAlive();
           handle.onend();
         };
@@ -235,6 +274,7 @@ export function createSpeechPort(
           const reason = event?.error ?? "";
           if (BENIGN_ERRORS.has(reason) && attempts < 2) return;
           finished = true;
+          if (active?.token === myToken) active = null;
           clearKeepAlive();
           handle.onerror();
         };
@@ -243,6 +283,7 @@ export function createSpeechPort(
           armKeepAlive();
         } catch {
           finished = true;
+          if (active?.token === myToken) active = null;
           handle.onerror();
         }
       };
@@ -259,6 +300,7 @@ export function createSpeechPort(
     },
     dispose() {
       token += 1;
+      active = null;
       clearKeepAlive();
       cancelSettle();
       engine.removeEventListener?.("voiceschanged", notify);
@@ -359,16 +401,28 @@ export function createJapanesePlayer(port: SpeechPort): JapanesePlayer {
 }
 
 let singleton: JapanesePlayer | null = null;
+let sharedPort: SpeechPort | null = null;
+
+export function getSharedSpeechPort(): SpeechPort {
+  if (!sharedPort) {
+    const synth = typeof window === "undefined" ? null : (window.speechSynthesis as unknown as SynthLike | undefined);
+    sharedPort = createSpeechPort(synth);
+  }
+  return sharedPort;
+}
 
 export function getJapanesePlayer(): JapanesePlayer {
-  if (!singleton) {
-    const synth = typeof window === "undefined" ? null : (window.speechSynthesis as unknown as SynthLike | undefined);
-    singleton = createJapanesePlayer(createSpeechPort(synth));
-  }
+  if (!singleton) singleton = createJapanesePlayer(getSharedSpeechPort());
   return singleton;
 }
 
 export function releaseJapanesePlayer(): void {
-  singleton?.dispose();
-  singleton = null;
+  if (singleton) {
+    singleton.dispose();
+    singleton = null;
+    sharedPort = null;
+    return;
+  }
+  sharedPort?.dispose();
+  sharedPort = null;
 }
