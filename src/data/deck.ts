@@ -188,6 +188,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "やっと", reading: "やっと", meaning: "終於", example: "やっと会えた。", exampleMeaning: "終於見到喇。" },
     ],
   },
+  {
+    date: "2026-12-16",
+    theme: "相信同保護",
+    words: [
+      { type: I_ADJ, word: "強い", reading: "つよい", meaning: "強／厲害", example: "お前、強いな。", exampleMeaning: "你好強喎。" },
+      { type: I_ADJ, word: "優しい", reading: "やさしい", meaning: "溫柔／好心", example: "優しいね。", exampleMeaning: "你好溫柔。" },
+      { type: NA_ADJ, word: "幸せ", reading: "しあわせ", meaning: "幸福", example: "今、幸せだ。", exampleMeaning: "而家好幸福。" },
+      { type: NA_ADJ, word: "苦手", reading: "にがて", meaning: "唔擅長／頭痛", example: "それは苦手だ。", exampleMeaning: "嗰樣我唔擅長。" },
+      { type: VERB, word: "信じる", reading: "しんじる", meaning: "相信", example: "俺を信じろ。", exampleMeaning: "相信我。" },
+      { type: VERB, word: "守る", reading: "まもる", meaning: "保護／遵守", example: "私が守る。", exampleMeaning: "由我嚟保護。" },
+      { type: VERB, word: "助ける", reading: "たすける", meaning: "救／幫手", example: "助けてくれ。", exampleMeaning: "救我。" },
+      { type: NOUN, word: "覚悟", reading: "かくご", meaning: "覺悟／心理準備", example: "覚悟しろ。", exampleMeaning: "做好心理準備。" },
+      { type: ADVERBIAL, word: "さすが", reading: "さすが", meaning: "不愧係／果然厲害", example: "さすがだな。", exampleMeaning: "果然有你嘅。" },
+      { type: ADVERBIAL, word: "ずっと", reading: "ずっと", meaning: "一直", example: "ずっと待ってた。", exampleMeaning: "我一直等緊你。" },
+    ],
+  },
 ];
 
 function toCards(
