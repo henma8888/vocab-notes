@@ -204,6 +204,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "ずっと", reading: "ずっと", meaning: "一直", example: "ずっと待ってた。", exampleMeaning: "我一直等緊你。" },
     ],
   },
+  {
+    date: "2026-12-17",
+    theme: "驚訝同決定",
+    words: [
+      { type: I_ADJ, word: "難しい", reading: "むずかしい", meaning: "難", example: "これは難しい。", exampleMeaning: "呢個好難。" },
+      { type: I_ADJ, word: "羨ましい", reading: "うらやましい", meaning: "羨慕", example: "羨ましいな。", exampleMeaning: "真係羨慕你。" },
+      { type: NA_ADJ, word: "残念", reading: "ざんねん", meaning: "可惜／遺憾", example: "残念だね。", exampleMeaning: "可惜喇。" },
+      { type: NA_ADJ, word: "不安", reading: "ふあん", meaning: "不安／唔安心", example: "ちょっと不安だ。", exampleMeaning: "有啲唔安心。" },
+      { type: VERB, word: "決める", reading: "きめる", meaning: "決定", example: "俺が決める。", exampleMeaning: "由我決定。" },
+      { type: VERB, word: "驚く", reading: "おどろく", meaning: "嚇親／驚訝", example: "そんなに驚くな。", exampleMeaning: "唔使咁驚訝。" },
+      { type: VERB, word: "困る", reading: "こまる", meaning: "為難／頭痛", example: "困ったな。", exampleMeaning: "咁就麻煩喇。" },
+      { type: NOUN, word: "後悔", reading: "こうかい", meaning: "後悔", example: "後悔するなよ。", exampleMeaning: "唔好後悔。" },
+      { type: ADVERBIAL, word: "急に", reading: "きゅうに", meaning: "突然", example: "急にどうした？", exampleMeaning: "突然點解？" },
+      { type: ADVERBIAL, word: "ついに", reading: "ついに", meaning: "終於", example: "ついに来た。", exampleMeaning: "終於嚟喇。" },
+    ],
+  },
 ];
 
 function toCards(
