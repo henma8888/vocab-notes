@@ -220,6 +220,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "ついに", reading: "ついに", meaning: "終於", example: "ついに来た。", exampleMeaning: "終於嚟喇。" },
     ],
   },
+  {
+    date: "2026-12-18",
+    theme: "身體狀況同追查",
+    words: [
+      { type: I_ADJ, word: "痛い", reading: "いたい", meaning: "痛", example: "足、痛いよ。", exampleMeaning: "隻腳好痛。" },
+      { type: I_ADJ, word: "眠い", reading: "ねむい", meaning: "眼瞓", example: "もう眠いよ。", exampleMeaning: "我好眼瞓。" },
+      { type: NA_ADJ, word: "平気", reading: "へいき", meaning: "冇所謂／頂得住", example: "これくらい平気だ。", exampleMeaning: "呢啲程度冇問題。" },
+      { type: NA_ADJ, word: "邪魔", reading: "じゃま", meaning: "阻住／阻礙", example: "邪魔しないで。", exampleMeaning: "唔好阻住我。" },
+      { type: VERB, word: "探す", reading: "さがす", meaning: "搵", example: "どこを探す？", exampleMeaning: "去邊度搵？" },
+      { type: VERB, word: "見つける", reading: "みつける", meaning: "搵到", example: "やっと見つけた。", exampleMeaning: "終於搵到喇。" },
+      { type: VERB, word: "確かめる", reading: "たしかめる", meaning: "確認", example: "もう一度確かめる。", exampleMeaning: "我再確認一次。" },
+      { type: NOUN, word: "敵", reading: "てき", meaning: "敵人", example: "あいつは敵だ。", exampleMeaning: "嗰個傢伙係敵人。" },
+      { type: ADVERBIAL, word: "すぐ", reading: "すぐ", meaning: "即刻", example: "すぐ行くよ。", exampleMeaning: "我即刻去。" },
+      { type: ADVERBIAL, word: "なるほど", reading: "なるほど", meaning: "原來如此", example: "なるほど、そうか。", exampleMeaning: "原來如此，係咁。" },
+    ],
+  },
 ];
 
 function toCards(

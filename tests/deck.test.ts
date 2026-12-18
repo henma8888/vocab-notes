@@ -173,6 +173,19 @@ const PACK_2026_12_17: Array<[string, string, string, string]> = [
   ["ついに", "ついに", "副詞／口語", "終於"],
 ];
 
+const PACK_2026_12_18: Array<[string, string, string, string]> = [
+  ["痛い", "いたい", "い形容詞", "痛"],
+  ["眠い", "ねむい", "い形容詞", "眼瞓"],
+  ["平気", "へいき", "な形容詞", "冇所謂／頂得住"],
+  ["邪魔", "じゃま", "な形容詞", "阻住／阻礙"],
+  ["探す", "さがす", "動詞", "搵"],
+  ["見つける", "みつける", "動詞", "搵到"],
+  ["確かめる", "たしかめる", "動詞", "確認"],
+  ["敵", "てき", "名詞", "敵人"],
+  ["すぐ", "すぐ", "副詞／口語", "即刻"],
+  ["なるほど", "なるほど", "副詞／口語", "原來如此"],
+];
+
 describe("built-in deck", () => {
   it("keeps the original 50 words with the given glosses", () => {
     assert.deepEqual(
@@ -183,7 +196,7 @@ describe("built-in deck", () => {
 
   it("includes the 2026-12-04 心情同反應 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "心情同反應");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-04" && card.source === "builtin"));
     assert.deepEqual(
@@ -204,7 +217,7 @@ describe("built-in deck", () => {
 
   it("includes the 2026-12-05 約定同見面 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "約定同見面");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-05" && card.source === "builtin"));
     assert.deepEqual(
@@ -215,7 +228,7 @@ describe("built-in deck", () => {
 
   it("includes the 2026-12-06 生氣同衝突 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "生氣同衝突");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-06" && card.source === "builtin"));
     assert.deepEqual(
@@ -226,7 +239,7 @@ describe("built-in deck", () => {
 
 it("includes the 2026-12-07 秘密同坦白 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "秘密同坦白");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-07" && card.source === "builtin"));
     assert.deepEqual(
@@ -237,7 +250,7 @@ it("includes the 2026-12-07 秘密同坦白 pack", () => {
 
   it("includes the 2026-12-14 拜託同道歉 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "拜託同道歉");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-14" && card.source === "builtin"));
     assert.deepEqual(
@@ -253,7 +266,7 @@ it("includes the 2026-12-07 秘密同坦白 pack", () => {
 
   it("includes the 2026-12-15 鼓勵同努力 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "鼓勵同努力");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-15" && card.source === "builtin"));
     assert.deepEqual(
@@ -269,7 +282,7 @@ it("includes the 2026-12-07 秘密同坦白 pack", () => {
 
   it("includes the 2026-12-16 相信同保護 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "相信同保護");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-16" && card.source === "builtin"));
     assert.deepEqual(
@@ -285,7 +298,7 @@ it("includes the 2026-12-07 秘密同坦白 pack", () => {
 
   it("includes the 2026-12-17 驚訝同決定 pack", () => {
     const pack = BUILTIN_CARDS.filter((card) => card.theme === "驚訝同決定");
-    assert.equal(BUILTIN_CARDS.length, 140);
+    assert.equal(BUILTIN_CARDS.length, 150);
     assert.equal(pack.length, 10);
     assert.ok(pack.every((card) => card.date === "2026-12-17" && card.source === "builtin"));
     assert.deepEqual(
@@ -297,6 +310,23 @@ it("includes the 2026-12-07 秘密同坦白 pack", () => {
     assert.equal(byWord.get("決める")?.example, "俺が決める。");
     assert.equal(byWord.get("困る")?.exampleMeaning, "咁就麻煩喇。");
     assert.equal(byWord.get("ついに")?.example, "ついに来た。");
+  });
+
+
+  it("includes the 2026-12-18 身體狀況同追查 pack", () => {
+    const pack = BUILTIN_CARDS.filter((card) => card.theme === "身體狀況同追查");
+    assert.equal(BUILTIN_CARDS.length, 150);
+    assert.equal(pack.length, 10);
+    assert.ok(pack.every((card) => card.date === "2026-12-18" && card.source === "builtin"));
+    assert.deepEqual(
+      pack.map((card) => [card.word, card.reading, card.type, card.meaning]),
+      PACK_2026_12_18,
+    );
+    const byWord = new Map(pack.map((card) => [card.word, card]));
+    assert.equal(byWord.get("痛い")?.example, "足、痛いよ。");
+    assert.equal(byWord.get("探す")?.example, "どこを探す？");
+    assert.equal(byWord.get("確かめる")?.exampleMeaning, "我再確認一次。");
+    assert.equal(byWord.get("なるほど")?.example, "なるほど、そうか。");
   });
 
   it("gives every builtin word a short example and a Chinese gloss", () => {
@@ -337,11 +367,11 @@ it("includes the 2026-12-07 秘密同坦白 pack", () => {
   it("keeps the part-of-speech counts", () => {
     const tally = new Map<string, number>();
     for (const card of BUILTIN_CARDS) tally.set(card.type, (tally.get(card.type) ?? 0) + 1);
-    assert.equal(tally.get("い形容詞"), 28);
-    assert.equal(tally.get("な形容詞"), 26);
-    assert.equal(tally.get("動詞"), 36);
-    assert.equal(tally.get("名詞"), 25);
-    assert.equal(tally.get("副詞／口語"), 25);
+    assert.equal(tally.get("い形容詞"), 30);
+    assert.equal(tally.get("な形容詞"), 28);
+    assert.equal(tally.get("動詞"), 39);
+    assert.equal(tally.get("名詞"), 26);
+    assert.equal(tally.get("副詞／口語"), 27);
   });
 });
 
