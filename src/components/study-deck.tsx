@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type UIEvent } from "react";
 import { JsonTemplate } from "@/components/json-template";
-import { ListReadAloud, type ReadAloudMark } from "@/components/read-aloud-bar";
+import { ListReadAloud, type ListReadAloudHandle, type ReadAloudMark } from "@/components/read-aloud-bar";
 import { isSpeakControl, SpeakButton, SpeakUnavailableNote, useJapaneseSpeech } from "@/components/speak-button";
 import { Button } from "@/components/ui/button";
 import { BUILTIN_CARDS } from "@/data/deck";
@@ -54,12 +54,36 @@ function firstVisibleCardIndex(list: HTMLElement): number | null {
   return null;
 }
 
+function PlayFromIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3">
+      <path fill="currentColor" d="M2.2 3.2v6.6L7.4 6.5 2.2 3.2Z" />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        d="M9.4 5h4.4M9.4 8.2h4.4M2.8 11.8h11"
+      />
+    </svg>
+  );
+}
+
+function StopIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3">
+      <rect x="4" y="4" width="8" height="8" rx="1.2" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function StudyDeck({ active = true }: { active?: boolean }) {
   const speech = useJapaneseSpeech();
   const batches = useImportBatches();
   const fileRef = useRef<HTMLInputElement>(null);
   const manageRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const readAloudRef = useRef<ListReadAloudHandle>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [savedPlace] = useState(readBrowserStudyPlace);
   const listScrollRef = useRef(savedPlace?.view === "list" ? savedPlace.listScroll : 0);
@@ -559,7 +583,7 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
         {view === "list" ? (
           <div className="mt-2 flex min-h-48 flex-1 flex-col">
           {speech.support === "ready" ? (
-            <ListReadAloud cards={cards} fullDeck={allCards} enabled={active} onMark={setReadMark} />
+            <ListReadAloud ref={readAloudRef} cards={cards} fullDeck={allCards} enabled={active} onMark={setReadMark} />
           ) : null}
           {copyError ? <p className="mb-1 text-[12px] text-[#7a332c]">{copyError}</p> : null}
           <ul ref={listRef} onScroll={onListScroll} className="min-h-0 flex-1 overflow-y-auto border-t border-[#e5d3c0]" aria-label="詞表">
@@ -586,6 +610,25 @@ export function StudyDeck({ active = true }: { active?: boolean }) {
                       <span lang="ja" className="font-word text-[16px] leading-none">{item.word}</span>
                       <span lang="ja" className="font-kana text-[13px] leading-none text-[#3d5670]">{item.reading}</span>
                       <SpeakButton speechId={`vocab:${item.id}`} text={vocabWordToSpeak(item)} description={item.word} />
+                      {speech.support === "ready" ? (
+                        <button
+                          type="button"
+                          data-speak-control=""
+                          aria-pressed={playingHere}
+                          aria-label={playingHere ? `停止由 ${item.word} 連讀` : `由 ${item.word} 開始連讀`}
+                          onPointerDown={(event) => event.stopPropagation()}
+                          onPointerUp={(event) => event.stopPropagation()}
+                          onClick={() => readAloudRef.current?.toggleAt(itemIndex)}
+                          className={
+                            playingHere
+                              ? "inline-flex h-7 shrink-0 cursor-pointer items-center gap-0.5 rounded border border-transparent bg-[#7f382e] px-1.5 text-[11px] leading-none text-[#fffaf4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a15b45]"
+                              : "inline-flex h-7 shrink-0 cursor-pointer items-center gap-0.5 rounded border border-[#e3d2c2] bg-[#fffaf4] px-1.5 text-[11px] leading-none text-[#5c4a3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a15b45]"
+                          }
+                        >
+                          {playingHere ? <StopIcon /> : <PlayFromIcon />}
+                          {playingHere ? "停" : "由此"}
+                        </button>
+                      ) : null}
                     </p>
                     <p className="mt-0.5 text-[12px] leading-4 break-words">
                       <span className="mr-1" style={{ color: posColor(item.type) }}>{item.type}</span>
