@@ -234,7 +234,7 @@ describe("sequential playback", () => {
     };
   }
 
-  function play(voices: JapaneseVoice[], lang: TranslationLang, cards: CardIdentity[], rate = 1) {
+  function play(voices: JapaneseVoice[], lang: TranslationLang, cards: CardIdentity[], rate = 1, startIndex = 0) {
     const { events, port, end } = harness(voices);
     const seen: string[] = [];
     let done = 0;
@@ -248,7 +248,7 @@ describe("sequential playback", () => {
         interrupted += 1;
       },
     });
-    player.start({ cards, index: 0, lang, rate, gloss: englishGloss });
+    player.start({ cards, index: startIndex, lang, rate, gloss: englishGloss });
     return { events, player, end, seen, done: () => done, interrupted: () => interrupted };
   }
 
@@ -266,6 +266,21 @@ describe("sequential playback", () => {
     end();
     assert.equal(done(), 1);
     assert.equal(translationLine({ meaning: "睇", lang: "yue", english: "look, or watch" }), "睇");
+  });
+
+  it("starts sequentially from a chosen card index", () => {
+    const { events, end, seen, done } = play([KYOKO, SINJI], "yue", [omoshiroi, miru, iku], 1, 1);
+    assert.deepEqual(seen, ["見る"]);
+    assert.deepEqual(events, [`見る:${JA_LANG}:1:${JA_LANG}`]);
+    end();
+    assert.equal(events.at(-1), `睇:zh-HK:1:zh-HK`);
+    end();
+    assert.deepEqual(seen, ["見る", "行く"]);
+    assert.equal(events.at(-1), `行く:${JA_LANG}:1:${JA_LANG}`);
+    end();
+    assert.equal(events.at(-1), `去:zh-HK:1:zh-HK`);
+    end();
+    assert.equal(done(), 1);
   });
 
   it("uses Mandarin for the same Chinese meaning when that option is selected", () => {
@@ -407,6 +422,9 @@ describe("list controls", () => {
     const html = render(createElement(JapaneseSpeechProvider, { children: createElement(StudyDeck, { active: true }) }));
     assert.match(html, /aria-label="由列表順序連讀"/);
     assert.match(html, />連讀</);
+    assert.match(html, /aria-label="由 面白い 開始連讀"/);
+    assert.match(html, />由此</);
+    assert.equal(html.includes('aria-label="從頭開始連讀"'), false);
     assert.match(html, /aria-label="較慢"/);
     assert.match(html, /aria-label="較快"/);
     assert.match(html, /語速 1×/);
@@ -422,7 +440,7 @@ describe("list controls", () => {
     assert.equal(html.includes(missingVoiceNote("yue")), false);
   });
 
-  it("offers continue when a card was already saved, and explains a missing Cantonese voice", () => {
+  it("offers continue and restart when a card was already saved, and explains a missing Cantonese voice", () => {
     install([KYOKO], {
       [STUDY_PLACE_KEY]: listPlace,
       [READ_ALOUD_KEY]: JSON.stringify({ lang: "yue", rate: 1, cursor: cursor(miru, 3) }),
@@ -430,7 +448,15 @@ describe("list controls", () => {
     const html = render(createElement(JapaneseSpeechProvider, { children: createElement(StudyDeck, { active: true }) }));
     assert.match(html, /aria-label="由上次的詞繼續連讀"/);
     assert.match(html, />繼續</);
+    assert.match(html, /aria-label="從頭開始連讀"/);
+    assert.match(html, />從頭</);
     assert.match(html, new RegExp(missingVoiceNote("yue")));
+  });
+
+  it("hides row start-from-here buttons when no Japanese voice is ready", () => {
+    install([], { [STUDY_PLACE_KEY]: listPlace });
+    const html = render(createElement(JapaneseSpeechProvider, { children: createElement(StudyDeck, { active: true }) }));
+    assert.equal(html.includes("開始連讀"), false);
   });
 
   it("keeps the single-card listen button and does not add recording", () => {
