@@ -161,6 +161,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("敵", "てき", NOUN, "敵人", "enemy"),
   gloss("すぐ", "すぐ", ADVERBIAL, "即刻", "right away"),
   gloss("なるほど", "なるほど", ADVERBIAL, "原來如此", "I see"),
+  gloss("遠い", "とおい", I_ADJ, "遠", "far"),
+  gloss("近い", "ちかい", I_ADJ, "近", "near, close"),
+  gloss("自由", "じゆう", NA_ADJ, "自由", "free"),
+  gloss("普通", "ふつう", NA_ADJ, "普通", "ordinary, normal"),
+  gloss("向かう", "むかう", VERB, "前往", "head for, go toward"),
+  gloss("追う", "おう", VERB, "追", "chase, follow"),
+  gloss("止まる", "とまる", VERB, "停低", "stop"),
+  gloss("場所", "ばしょ", NOUN, "地方", "place"),
+  gloss("どこ", "どこ", ADVERBIAL, "邊度", "where"),
+  gloss("どうして", "どうして", ADVERBIAL, "點解", "why"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {

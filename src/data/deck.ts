@@ -236,6 +236,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "なるほど", reading: "なるほど", meaning: "原來如此", example: "なるほど、そうか。", exampleMeaning: "原來如此，係咁。" },
     ],
   },
+  {
+    date: "2026-12-19",
+    theme: "去向同追問",
+    words: [
+      { type: I_ADJ, word: "遠い", reading: "とおい", meaning: "遠", example: "駅まで遠いよ。", exampleMeaning: "去車站好遠。" },
+      { type: I_ADJ, word: "近い", reading: "ちかい", meaning: "近", example: "もう近いよ。", exampleMeaning: "就快到喇。" },
+      { type: NA_ADJ, word: "自由", reading: "じゆう", meaning: "自由", example: "ここは自由だ。", exampleMeaning: "呢度好自由。" },
+      { type: NA_ADJ, word: "普通", reading: "ふつう", meaning: "普通", example: "普通じゃない。", exampleMeaning: "唔普通。" },
+      { type: VERB, word: "向かう", reading: "むかう", meaning: "前往", example: "駅に向かう。", exampleMeaning: "我去車站。" },
+      { type: VERB, word: "追う", reading: "おう", meaning: "追", example: "あいつを追え。", exampleMeaning: "追嗰個傢伙。" },
+      { type: VERB, word: "止まる", reading: "とまる", meaning: "停低", example: "そこで止まれ。", exampleMeaning: "喺嗰度停低。" },
+      { type: NOUN, word: "場所", reading: "ばしょ", meaning: "地方", example: "この場所、知ってる？", exampleMeaning: "你識唔識呢個地方？" },
+      { type: ADVERBIAL, word: "どこ", reading: "どこ", meaning: "邊度", example: "どこに行くの？", exampleMeaning: "你去邊度？" },
+      { type: ADVERBIAL, word: "どうして", reading: "どうして", meaning: "點解", example: "どうして来たの？", exampleMeaning: "你點解嚟？" },
+    ],
+  },
 ];
 
 function toCards(
