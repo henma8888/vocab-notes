@@ -252,6 +252,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "どうして", reading: "どうして", meaning: "點解", example: "どうして来たの？", exampleMeaning: "你點解嚟？" },
     ],
   },
+  {
+    date: "2026-12-21",
+    theme: "回憶同告別",
+    words: [
+      { type: I_ADJ, word: "懐かしい", reading: "なつかしい", meaning: "懷念", example: "懐かしいね。", exampleMeaning: "好懷念啊。" },
+      { type: I_ADJ, word: "長い", reading: "ながい", meaning: "長", example: "長い旅だった。", exampleMeaning: "係一段好長嘅旅程。" },
+      { type: NA_ADJ, word: "大切", reading: "たいせつ", meaning: "重要／珍惜", example: "君は大切だ。", exampleMeaning: "你對我好重要。" },
+      { type: NA_ADJ, word: "素敵", reading: "すてき", meaning: "好正／好吸引", example: "素敵な人だね。", exampleMeaning: "真係一個好好嘅人。" },
+      { type: VERB, word: "思い出す", reading: "おもいだす", meaning: "記起", example: "昔を思い出す。", exampleMeaning: "令我記起以前。" },
+      { type: VERB, word: "見送る", reading: "みおくる", meaning: "送行", example: "駅まで見送る。", exampleMeaning: "我送你去車站。" },
+      { type: VERB, word: "伝える", reading: "つたえる", meaning: "轉告／講俾人聽", example: "彼に伝えて。", exampleMeaning: "幫我話俾佢知。" },
+      { type: NOUN, word: "思い出", reading: "おもいで", meaning: "回憶", example: "いい思い出だ。", exampleMeaning: "係一段美好回憶。" },
+      { type: NOUN, word: "最後", reading: "さいご", meaning: "最後", example: "これが最後だ。", exampleMeaning: "呢次係最後。" },
+      { type: ADVERBIAL, word: "そろそろ", reading: "そろそろ", meaning: "差唔多要", example: "そろそろ行くね。", exampleMeaning: "我差唔多要走喇。" },
+    ],
+  },
 ];
 
 function toCards(

@@ -171,6 +171,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("場所", "ばしょ", NOUN, "地方", "place"),
   gloss("どこ", "どこ", ADVERBIAL, "邊度", "where"),
   gloss("どうして", "どうして", ADVERBIAL, "點解", "why"),
+  gloss("懐かしい", "なつかしい", I_ADJ, "懷念", "nostalgic"),
+  gloss("長い", "ながい", I_ADJ, "長", "long"),
+  gloss("大切", "たいせつ", NA_ADJ, "重要／珍惜", "important, precious"),
+  gloss("素敵", "すてき", NA_ADJ, "好正／好吸引", "wonderful, lovely"),
+  gloss("思い出す", "おもいだす", VERB, "記起", "remember, recall"),
+  gloss("見送る", "みおくる", VERB, "送行", "see someone off"),
+  gloss("伝える", "つたえる", VERB, "轉告／講俾人聽", "tell, convey"),
+  gloss("思い出", "おもいで", NOUN, "回憶", "memory"),
+  gloss("最後", "さいご", NOUN, "最後", "last, final"),
+  gloss("そろそろ", "そろそろ", ADVERBIAL, "差唔多要", "soon, about time"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {
