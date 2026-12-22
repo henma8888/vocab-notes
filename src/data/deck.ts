@@ -312,6 +312,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "お先に", reading: "おさきに", meaning: "我行先", example: "お先に失礼します。", exampleMeaning: "我行先喇。" },
     ],
   },
+  {
+    date: "2026-12-22",
+    theme: "戀愛同告白",
+    words: [
+      { type: I_ADJ, word: "ひどい", reading: "ひどい", meaning: "好過分／好差", example: "ひどいよ、それ。", exampleMeaning: "咁樣好過分。" },
+      { type: I_ADJ, word: "ずるい", reading: "ずるい", meaning: "奸詐／唔公平", example: "ずるいぞ、お前。", exampleMeaning: "你真係奸詐。" },
+      { type: NA_ADJ, word: "特別", reading: "とくべつ", meaning: "特別", example: "君は特別だ。", exampleMeaning: "你係特別嘅。" },
+      { type: NA_ADJ, word: "真剣", reading: "しんけん", meaning: "認真", example: "真剣に聞いて。", exampleMeaning: "認真聽我講。" },
+      { type: VERB, word: "付き合う", reading: "つきあう", meaning: "拍拖／交往", example: "俺と付き合って。", exampleMeaning: "同我拍拖啦。" },
+      { type: VERB, word: "照れる", reading: "てれる", meaning: "怕醜", example: "照れるなよ。", exampleMeaning: "唔好怕醜啦。" },
+      { type: VERB, word: "振る", reading: "ふる", meaning: "拒絕（告白）", example: "振られたんだ。", exampleMeaning: "我俾人拒絕咗。" },
+      { type: NOUN, word: "告白", reading: "こくはく", meaning: "告白", example: "告白するよ。", exampleMeaning: "我要告白喇。" },
+      { type: NOUN, word: "彼女", reading: "かのじょ", meaning: "女朋友／佢（女）", example: "彼女ができた。", exampleMeaning: "我有女朋友喇。" },
+      { type: ADVERBIAL, word: "ちゃんと", reading: "ちゃんと", meaning: "好好咁／認真咁", example: "ちゃんと聞いて。", exampleMeaning: "你好好聽我講。" },
+    ],
+  },
 ];
 
 function toCards(
