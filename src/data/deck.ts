@@ -328,6 +328,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "ちゃんと", reading: "ちゃんと", meaning: "好好咁／認真咁", example: "ちゃんと聞いて。", exampleMeaning: "你好好聽我講。" },
     ],
   },
+  {
+    date: "2026-12-23",
+    theme: "戰鬥同勝負",
+    words: [
+      { type: I_ADJ, word: "弱い", reading: "よわい", meaning: "弱", example: "俺はまだ弱い。", exampleMeaning: "我仲好弱。" },
+      { type: I_ADJ, word: "おかしい", reading: "おかしい", meaning: "奇怪／不對勁", example: "なんかおかしいぞ。", exampleMeaning: "總覺得唔對勁。" },
+      { type: NA_ADJ, word: "危険", reading: "きけん", meaning: "危險", example: "ここは危険だ。", exampleMeaning: "呢度好危險。" },
+      { type: NA_ADJ, word: "最高", reading: "さいこう", meaning: "最正／最棒", example: "今日は最高だ！", exampleMeaning: "今日真係最正！" },
+      { type: VERB, word: "勝つ", reading: "かつ", meaning: "贏", example: "絶対に勝つ。", exampleMeaning: "我一定會贏。" },
+      { type: VERB, word: "負ける", reading: "まける", meaning: "輸", example: "負けるもんか。", exampleMeaning: "我點會輸。" },
+      { type: VERB, word: "戦う", reading: "たたかう", meaning: "戰鬥／打", example: "一緒に戦おう。", exampleMeaning: "一齊戰鬥啦。" },
+      { type: NOUN, word: "力", reading: "ちから", meaning: "力量", example: "力を貸してくれ。", exampleMeaning: "借啲力俾我。" },
+      { type: NOUN, word: "命", reading: "いのち", meaning: "性命", example: "命を懸ける。", exampleMeaning: "我豁出性命。" },
+      { type: ADVERBIAL, word: "いきなり", reading: "いきなり", meaning: "突然", example: "いきなり何だよ。", exampleMeaning: "突然做咩呀。" },
+    ],
+  },
 ];
 
 function toCards(

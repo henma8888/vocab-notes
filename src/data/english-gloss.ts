@@ -229,6 +229,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("告白", "こくはく", NOUN, "告白", "confession of love"),
   gloss("彼女", "かのじょ", NOUN, "女朋友／佢（女）", "girlfriend, or she"),
   gloss("ちゃんと", "ちゃんと", ADVERBIAL, "好好咁／認真咁", "properly"),
+  gloss("弱い", "よわい", I_ADJ, "弱", "weak"),
+  gloss("おかしい", "おかしい", I_ADJ, "奇怪／不對勁", "strange, off"),
+  gloss("危険", "きけん", NA_ADJ, "危險", "dangerous"),
+  gloss("最高", "さいこう", NA_ADJ, "最正／最棒", "the best"),
+  gloss("勝つ", "かつ", VERB, "贏", "to win"),
+  gloss("負ける", "まける", VERB, "輸", "to lose"),
+  gloss("戦う", "たたかう", VERB, "戰鬥／打", "to fight"),
+  gloss("力", "ちから", NOUN, "力量", "power, strength"),
+  gloss("命", "いのち", NOUN, "性命", "life"),
+  gloss("いきなり", "いきなり", ADVERBIAL, "突然", "suddenly, out of nowhere"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {
