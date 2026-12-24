@@ -239,6 +239,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("力", "ちから", NOUN, "力量", "power, strength"),
   gloss("命", "いのち", NOUN, "性命", "life"),
   gloss("いきなり", "いきなり", ADVERBIAL, "突然", "suddenly, out of nowhere"),
+  gloss("ありがたい", "ありがたい", I_ADJ, "令人感激／難得", "appreciated, welcome"),
+  gloss("もったいない", "もったいない", I_ADJ, "可惜／浪費", "wasteful, too good to waste"),
+  gloss("丁寧", "ていねい", NA_ADJ, "有禮貌／細心", "polite, careful"),
+  gloss("満足", "まんぞく", NA_ADJ, "滿意", "satisfied"),
+  gloss("贈る", "おくる", VERB, "送（禮物）", "to give a gift"),
+  gloss("喜ぶ", "よろこぶ", VERB, "高興／開心", "to be pleased, to be glad"),
+  gloss("プレゼント", "ぷれぜんと", NOUN, "禮物", "present, gift"),
+  gloss("お礼", "おれい", NOUN, "道謝／謝禮", "thanks, a token of thanks"),
+  gloss("ありがとう", "ありがとう", ADVERBIAL, "多謝", "thank you"),
+  gloss("わざわざ", "わざわざ", ADVERBIAL, "特地", "going out of one's way"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {

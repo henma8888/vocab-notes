@@ -344,6 +344,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "いきなり", reading: "いきなり", meaning: "突然", example: "いきなり何だよ。", exampleMeaning: "突然做咩呀。" },
     ],
   },
+  {
+    date: "2026-12-24",
+    theme: "感謝同送禮",
+    words: [
+      { type: I_ADJ, word: "ありがたい", reading: "ありがたい", meaning: "令人感激／難得", example: "それはありがたい。", exampleMeaning: "咁就太好喇，多謝。" },
+      { type: I_ADJ, word: "もったいない", reading: "もったいない", meaning: "可惜／浪費", example: "捨てるのはもったいない。", exampleMeaning: "掉咗就太可惜。" },
+      { type: NA_ADJ, word: "丁寧", reading: "ていねい", meaning: "有禮貌／細心", example: "丁寧に教えて。", exampleMeaning: "細心啲教我。" },
+      { type: NA_ADJ, word: "満足", reading: "まんぞく", meaning: "滿意", example: "これで満足？", exampleMeaning: "咁你滿意未？" },
+      { type: VERB, word: "贈る", reading: "おくる", meaning: "送（禮物）", example: "これを贈るよ。", exampleMeaning: "我送呢個俾你。" },
+      { type: VERB, word: "喜ぶ", reading: "よろこぶ", meaning: "高興／開心", example: "きっと喜ぶよ。", exampleMeaning: "佢一定會好開心。" },
+      { type: NOUN, word: "プレゼント", reading: "ぷれぜんと", meaning: "禮物", example: "プレゼント、どうぞ。", exampleMeaning: "禮物，請收下。" },
+      { type: NOUN, word: "お礼", reading: "おれい", meaning: "道謝／謝禮", example: "お礼を言いたい。", exampleMeaning: "我想同你道謝。" },
+      { type: ADVERBIAL, word: "ありがとう", reading: "ありがとう", meaning: "多謝", example: "本当にありがとう。", exampleMeaning: "真係多謝你。" },
+      { type: ADVERBIAL, word: "わざわざ", reading: "わざわざ", meaning: "特地", example: "わざわざ来てくれて。", exampleMeaning: "多謝你特地嚟。" },
+    ],
+  },
 ];
 
 function toCards(
