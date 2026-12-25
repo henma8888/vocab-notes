@@ -360,6 +360,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "わざわざ", reading: "わざわざ", meaning: "特地", example: "わざわざ来てくれて。", exampleMeaning: "多謝你特地嚟。" },
     ],
   },
+  {
+    date: "2026-12-25",
+    theme: "聖誕同相聚",
+    words: [
+      { type: I_ADJ, word: "甘い", reading: "あまい", meaning: "甜", example: "このケーキ、甘いね。", exampleMeaning: "呢個蛋糕好甜。" },
+      { type: NA_ADJ, word: "賑やか", reading: "にぎやか", meaning: "熱鬧", example: "今日は賑やかだね。", exampleMeaning: "今日好熱鬧。" },
+      { type: VERB, word: "祝う", reading: "いわう", meaning: "慶祝", example: "一緒に祝おう。", exampleMeaning: "一齊慶祝啦。" },
+      { type: VERB, word: "誘う", reading: "さそう", meaning: "邀請", example: "パーティーに誘われた。", exampleMeaning: "我俾人邀去派對。" },
+      { type: VERB, word: "集まる", reading: "あつまる", meaning: "聚集／集合", example: "みんな集まれ！", exampleMeaning: "大家集合！" },
+      { type: NOUN, word: "クリスマス", reading: "くりすます", meaning: "聖誕節", example: "メリークリスマス！", exampleMeaning: "聖誕快樂！" },
+      { type: NOUN, word: "雪", reading: "ゆき", meaning: "雪", example: "雪が降ってきた。", exampleMeaning: "開始落雪喇。" },
+      { type: NOUN, word: "家族", reading: "かぞく", meaning: "屋企人", example: "家族と過ごすよ。", exampleMeaning: "我會同屋企人過。" },
+      { type: ADVERBIAL, word: "久しぶり", reading: "ひさしぶり", meaning: "好久不見", example: "久しぶりだね。", exampleMeaning: "好久不見。" },
+      { type: ADVERBIAL, word: "一緒に", reading: "いっしょに", meaning: "一齊", example: "一緒に帰ろう。", exampleMeaning: "一齊返去啦。" },
+    ],
+  },
 ];
 
 function toCards(

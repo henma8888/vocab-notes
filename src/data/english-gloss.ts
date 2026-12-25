@@ -249,6 +249,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("お礼", "おれい", NOUN, "道謝／謝禮", "thanks, a token of thanks"),
   gloss("ありがとう", "ありがとう", ADVERBIAL, "多謝", "thank you"),
   gloss("わざわざ", "わざわざ", ADVERBIAL, "特地", "going out of one's way"),
+  gloss("甘い", "あまい", I_ADJ, "甜", "sweet"),
+  gloss("賑やか", "にぎやか", NA_ADJ, "熱鬧", "lively, bustling"),
+  gloss("祝う", "いわう", VERB, "慶祝", "to celebrate"),
+  gloss("誘う", "さそう", VERB, "邀請", "to invite"),
+  gloss("集まる", "あつまる", VERB, "聚集／集合", "to gather"),
+  gloss("クリスマス", "くりすます", NOUN, "聖誕節", "Christmas"),
+  gloss("雪", "ゆき", NOUN, "雪", "snow"),
+  gloss("家族", "かぞく", NOUN, "屋企人", "family"),
+  gloss("久しぶり", "ひさしぶり", ADVERBIAL, "好久不見", "long time no see"),
+  gloss("一緒に", "いっしょに", ADVERBIAL, "一齊", "together"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {
