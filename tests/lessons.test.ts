@@ -160,6 +160,7 @@ describe("lesson tab routing", () => {
     assert.match(shell, /SiteTabs/);
     assert.match(shell, /LessonPanel/);
     assert.match(shell, /StudyDeck/);
+    assert.match(shell, /GrammarPanel/);
     assert.match(main, /AppShell/);
     assert.equal(main.includes("<StudyDeck"), false);
   });
