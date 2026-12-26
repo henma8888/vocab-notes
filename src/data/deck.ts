@@ -376,6 +376,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "一緒に", reading: "いっしょに", meaning: "一齊", example: "一緒に帰ろう。", exampleMeaning: "一齊返去啦。" },
     ],
   },
+  {
+    date: "2026-12-26",
+    theme: "誤會同澄清",
+    words: [
+      { type: I_ADJ, word: "正しい", reading: "ただしい", meaning: "啱／正確", example: "それが正しいの？", exampleMeaning: "咁樣先啱咩？" },
+      { type: NA_ADJ, word: "面倒", reading: "めんどう", meaning: "麻煩", example: "説明、面倒だな。", exampleMeaning: "解釋真係麻煩。" },
+      { type: NA_ADJ, word: "失礼", reading: "しつれい", meaning: "失禮", example: "失礼なこと言うな。", exampleMeaning: "唔好講咁失禮嘅嘢。" },
+      { type: VERB, word: "違う", reading: "ちがう", meaning: "唔係／唔同", example: "違う、そうじゃない。", exampleMeaning: "唔係，唔係咁。" },
+      { type: VERB, word: "説明する", reading: "せつめいする", meaning: "解釋", example: "ちゃんと説明する。", exampleMeaning: "我會講清楚。" },
+      { type: VERB, word: "気づく", reading: "きづく", meaning: "察覺／發現", example: "今、気づいたの？", exampleMeaning: "你而家先發現？" },
+      { type: NOUN, word: "勘違い", reading: "かんちがい", meaning: "誤會／搞錯", example: "それは勘違いだよ。", exampleMeaning: "嗰個係你誤會。" },
+      { type: NOUN, word: "誤解", reading: "ごかい", meaning: "誤解", example: "誤解しないでくれ。", exampleMeaning: "唔好誤解我。" },
+      { type: ADVERBIAL, word: "つまり", reading: "つまり", meaning: "即係", example: "つまり、どういうこと？", exampleMeaning: "即係，咩意思？" },
+      { type: ADVERBIAL, word: "とにかく", reading: "とにかく", meaning: "總之", example: "とにかく、聞いてくれ。", exampleMeaning: "總之，聽我講。" },
+    ],
+  },
 ];
 
 function toCards(

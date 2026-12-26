@@ -259,6 +259,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("家族", "かぞく", NOUN, "屋企人", "family"),
   gloss("久しぶり", "ひさしぶり", ADVERBIAL, "好久不見", "long time no see"),
   gloss("一緒に", "いっしょに", ADVERBIAL, "一齊", "together"),
+  gloss("正しい", "ただしい", I_ADJ, "啱／正確", "correct, right"),
+  gloss("面倒", "めんどう", NA_ADJ, "麻煩", "troublesome, a hassle"),
+  gloss("失礼", "しつれい", NA_ADJ, "失禮", "rude, impolite"),
+  gloss("違う", "ちがう", VERB, "唔係／唔同", "wrong, or different"),
+  gloss("説明する", "せつめいする", VERB, "解釋", "to explain"),
+  gloss("気づく", "きづく", VERB, "察覺／發現", "to notice, to realize"),
+  gloss("勘違い", "かんちがい", NOUN, "誤會／搞錯", "misunderstanding"),
+  gloss("誤解", "ごかい", NOUN, "誤解", "misunderstanding"),
+  gloss("つまり", "つまり", ADVERBIAL, "即係", "in other words"),
+  gloss("とにかく", "とにかく", ADVERBIAL, "總之", "anyway, in any case"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {
