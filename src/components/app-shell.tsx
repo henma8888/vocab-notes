@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { GrammarPanel } from "@/components/grammar-panel";
 import { LessonPanel } from "@/components/lesson-panel";
 import { Notebook } from "@/components/notebook";
 import { JapaneseSpeechProvider } from "@/components/speak-button";
@@ -37,11 +38,12 @@ export function AppShell() {
   return (
     <JapaneseSpeechProvider>
       <Notebook>
-        <SiteTabs active={onDeck ? "deck" : "lessons"} onNavigate={navigate} />
+        <SiteTabs active={route.tab} onNavigate={navigate} />
         <div className={onDeck ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
           <StudyDeck active={onDeck} />
         </div>
-        {onDeck ? null : <LessonPanel route={route} onNavigate={navigate} />}
+        {route.tab === "lessons" ? <LessonPanel route={route} onNavigate={navigate} /> : null}
+        {route.tab === "grammar" ? <GrammarPanel /> : null}
       </Notebook>
     </JapaneseSpeechProvider>
   );
