@@ -392,6 +392,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "とにかく", reading: "とにかく", meaning: "總之", example: "とにかく、聞いてくれ。", exampleMeaning: "總之，聽我講。" },
     ],
   },
+  {
+    date: "2026-12-27",
+    theme: "幫忙同依靠",
+    words: [
+      { type: I_ADJ, word: "心強い", reading: "こころづよい", meaning: "有人撐、覺得安心", example: "君がいると心強い。", exampleMeaning: "有你喺度就安心。" },
+      { type: I_ADJ, word: "頼もしい", reading: "たのもしい", meaning: "可靠", example: "お前、頼もしいな。", exampleMeaning: "你真係可靠。" },
+      { type: NA_ADJ, word: "得意", reading: "とくい", meaning: "擅長／拿手", example: "料理は得意だよ。", exampleMeaning: "煮嘢我好拿手。" },
+      { type: VERB, word: "助かる", reading: "たすかる", meaning: "得救／幫到手", example: "来てくれて助かる。", exampleMeaning: "你嚟真係幫到手。" },
+      { type: VERB, word: "頼る", reading: "たよる", meaning: "依靠", example: "俺に頼っていい。", exampleMeaning: "你可以依靠我。" },
+      { type: VERB, word: "任せる", reading: "まかせる", meaning: "交俾／放心交託", example: "ここは任せて。", exampleMeaning: "呢度交俾我。" },
+      { type: NOUN, word: "味方", reading: "みかた", meaning: "自己人／盟友", example: "俺は味方だよ。", exampleMeaning: "我係你自己人。" },
+      { type: NOUN, word: "相談", reading: "そうだん", meaning: "商量", example: "ちょっと相談がある。", exampleMeaning: "我想同你商量吓。" },
+      { type: ADVERBIAL, word: "ぜひ", reading: "ぜひ", meaning: "務必／一定要", example: "ぜひ来てくれ。", exampleMeaning: "你一定要嚟。" },
+      { type: ADVERBIAL, word: "どうか", reading: "どうか", meaning: "拜託（懇求）", example: "どうか、助けて。", exampleMeaning: "拜託，救救我。" },
+    ],
+  },
 ];
 
 function toCards(
