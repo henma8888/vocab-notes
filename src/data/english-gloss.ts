@@ -269,6 +269,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("誤解", "ごかい", NOUN, "誤解", "misunderstanding"),
   gloss("つまり", "つまり", ADVERBIAL, "即係", "in other words"),
   gloss("とにかく", "とにかく", ADVERBIAL, "總之", "anyway, in any case"),
+  gloss("心強い", "こころづよい", I_ADJ, "有人撐、覺得安心", "reassuring, heartening"),
+  gloss("頼もしい", "たのもしい", I_ADJ, "可靠", "reliable"),
+  gloss("得意", "とくい", NA_ADJ, "擅長／拿手", "good at"),
+  gloss("助かる", "たすかる", VERB, "得救／幫到手", "to be saved, to be helped"),
+  gloss("頼る", "たよる", VERB, "依靠", "to rely on"),
+  gloss("任せる", "まかせる", VERB, "交俾／放心交託", "to leave it to someone"),
+  gloss("味方", "みかた", NOUN, "自己人／盟友", "ally, on one's side"),
+  gloss("相談", "そうだん", NOUN, "商量", "consultation"),
+  gloss("ぜひ", "ぜひ", ADVERBIAL, "務必／一定要", "by all means"),
+  gloss("どうか", "どうか", ADVERBIAL, "拜託（懇求）", "please, I beg you"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {
