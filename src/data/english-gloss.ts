@@ -279,6 +279,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("相談", "そうだん", NOUN, "商量", "consultation"),
   gloss("ぜひ", "ぜひ", ADVERBIAL, "務必／一定要", "by all means"),
   gloss("どうか", "どうか", ADVERBIAL, "拜託（懇求）", "please, I beg you"),
+  gloss("仕方ない", "しかたない", I_ADJ, "冇辦法", "it can't be helped"),
+  gloss("冷静", "れいせい", NA_ADJ, "冷靜", "calm, composed"),
+  gloss("必死", "ひっし", NA_ADJ, "拼命", "desperate, frantic"),
+  gloss("焦る", "あせる", VERB, "心急", "to be impatient, to panic"),
+  gloss("迷う", "まよう", VERB, "猶豫", "to hesitate, to get lost"),
+  gloss("慌てる", "あわてる", VERB, "慌張", "to panic, to be flustered"),
+  gloss("悩む", "なやむ", VERB, "煩惱", "to worry, to be troubled"),
+  gloss("余裕", "よゆう", NOUN, "餘裕", "room to spare, composure"),
+  gloss("決心", "けっしん", NOUN, "決心", "determination, resolution"),
+  gloss("結局", "けっきょく", ADVERBIAL, "到頭來", "in the end, after all"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {

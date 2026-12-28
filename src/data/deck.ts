@@ -408,6 +408,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "どうか", reading: "どうか", meaning: "拜託（懇求）", example: "どうか、助けて。", exampleMeaning: "拜託，救救我。" },
     ],
   },
+  {
+    date: "2026-12-28",
+    theme: "猶豫同心急",
+    words: [
+      { type: I_ADJ, word: "仕方ない", reading: "しかたない", meaning: "冇辦法", example: "仕方ない、俺が行く。", exampleMeaning: "冇辦法，我去。" },
+      { type: NA_ADJ, word: "冷静", reading: "れいせい", meaning: "冷靜", example: "冷静になれよ。", exampleMeaning: "你冷靜啲啦。" },
+      { type: NA_ADJ, word: "必死", reading: "ひっし", meaning: "拼命", example: "必死に逃げてる。", exampleMeaning: "佢拼命咁逃。" },
+      { type: VERB, word: "焦る", reading: "あせる", meaning: "心急", example: "焦るな、まだ早い。", exampleMeaning: "唔好心急，仲早。" },
+      { type: VERB, word: "迷う", reading: "まよう", meaning: "猶豫", example: "どっちにするか迷う。", exampleMeaning: "揀邊個，我好猶豫。" },
+      { type: VERB, word: "慌てる", reading: "あわてる", meaning: "慌張", example: "慌てるな、大丈夫だ。", exampleMeaning: "唔好慌，冇事嘅。" },
+      { type: VERB, word: "悩む", reading: "なやむ", meaning: "煩惱", example: "一人で悩むなよ。", exampleMeaning: "唔好一個人煩惱。" },
+      { type: NOUN, word: "余裕", reading: "よゆう", meaning: "餘裕", example: "まだ余裕がある。", exampleMeaning: "仲有餘裕。" },
+      { type: NOUN, word: "決心", reading: "けっしん", meaning: "決心", example: "決心はついたか？", exampleMeaning: "你下定決心未？" },
+      { type: ADVERBIAL, word: "結局", reading: "けっきょく", meaning: "到頭來", example: "結局、そうなった。", exampleMeaning: "到頭來就係咁。" },
+    ],
+  },
 ];
 
 function toCards(
