@@ -424,6 +424,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "結局", reading: "けっきょく", meaning: "到頭來", example: "結局、そうなった。", exampleMeaning: "到頭來就係咁。" },
     ],
   },
+  {
+    date: "2026-12-29",
+    theme: "原諒同和好",
+    words: [
+      { type: I_ADJ, word: "冷たい", reading: "つめたい", meaning: "冷淡；亦指凍", example: "そんなに冷たいな。", exampleMeaning: "你使唔使咁冷淡。" },
+      { type: I_ADJ, word: "苦しい", reading: "くるしい", meaning: "難受／辛苦", example: "胸が苦しい。", exampleMeaning: "心口好難受。" },
+      { type: NA_ADJ, word: "嫌", reading: "いや", meaning: "唔願意／唔要", example: "嫌だって言ったろ。", exampleMeaning: "我講咗唔要㗎。" },
+      { type: VERB, word: "許す", reading: "ゆるす", meaning: "原諒", example: "今度だけ許す。", exampleMeaning: "今次就原諒你。" },
+      { type: VERB, word: "泣く", reading: "なく", meaning: "喊／哭", example: "泣かないでくれ。", exampleMeaning: "求你唔好喊。" },
+      { type: VERB, word: "戻る", reading: "もどる", meaning: "返回／返嚟", example: "もう戻らない。", exampleMeaning: "我唔會再返嚟。" },
+      { type: NOUN, word: "仲直り", reading: "なかなおり", meaning: "和好", example: "仲直りしようよ。", exampleMeaning: "我哋和好啦。" },
+      { type: NOUN, word: "涙", reading: "なみだ", meaning: "眼淚", example: "涙を拭いて。", exampleMeaning: "抹乾眼淚啦。" },
+      { type: ADVERBIAL, word: "二度と", reading: "にどと", meaning: "再也（不）", example: "二度と会わない。", exampleMeaning: "我哋再也不見。" },
+      { type: ADVERBIAL, word: "わざと", reading: "わざと", meaning: "故意", example: "わざとじゃない。", exampleMeaning: "我唔係故意。" },
+    ],
+  },
 ];
 
 function toCards(

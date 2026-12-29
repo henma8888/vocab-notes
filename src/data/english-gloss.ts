@@ -289,6 +289,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("余裕", "よゆう", NOUN, "餘裕", "room to spare, composure"),
   gloss("決心", "けっしん", NOUN, "決心", "determination, resolution"),
   gloss("結局", "けっきょく", ADVERBIAL, "到頭來", "in the end, after all"),
+  gloss("冷たい", "つめたい", I_ADJ, "冷淡；亦指凍", "cold, or cold-hearted"),
+  gloss("苦しい", "くるしい", I_ADJ, "難受／辛苦", "painful, hard to bear"),
+  gloss("嫌", "いや", NA_ADJ, "唔願意／唔要", "unwilling, no"),
+  gloss("許す", "ゆるす", VERB, "原諒", "to forgive"),
+  gloss("泣く", "なく", VERB, "喊／哭", "to cry"),
+  gloss("戻る", "もどる", VERB, "返回／返嚟", "to go back, to return"),
+  gloss("仲直り", "なかなおり", NOUN, "和好", "making up, reconciliation"),
+  gloss("涙", "なみだ", NOUN, "眼淚", "tears"),
+  gloss("二度と", "にどと", ADVERBIAL, "再也（不）", "never again"),
+  gloss("わざと", "わざと", ADVERBIAL, "故意", "on purpose"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {
