@@ -440,6 +440,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "わざと", reading: "わざと", meaning: "故意", example: "わざとじゃない。", exampleMeaning: "我唔係故意。" },
     ],
   },
+  {
+    date: "2026-12-30",
+    theme: "性格同態度",
+    words: [
+      { type: I_ADJ, word: "厳しい", reading: "きびしい", meaning: "嚴格", example: "先生、厳しすぎるよ。", exampleMeaning: "老師，你太嚴格啦。" },
+      { type: I_ADJ, word: "しつこい", reading: "しつこい", meaning: "纏住唔放", example: "しつこいぞ、もうやめろ。", exampleMeaning: "你煩死人，快停手。" },
+      { type: NA_ADJ, word: "わがまま", reading: "わがまま", meaning: "任性", example: "わがまま言うなよ。", exampleMeaning: "唔好咁任性啦。" },
+      { type: NA_ADJ, word: "真面目", reading: "まじめ", meaning: "認真", example: "もっと真面目にやれ。", exampleMeaning: "認真啲做啦。" },
+      { type: VERB, word: "認める", reading: "みとめる", meaning: "承認", example: "負けは認めるよ。", exampleMeaning: "輸咗我認。" },
+      { type: VERB, word: "従う", reading: "したがう", meaning: "聽從", example: "俺の言うことに従え。", exampleMeaning: "聽我講嘅去做。" },
+      { type: VERB, word: "逆らう", reading: "さからう", meaning: "反抗", example: "逆らわないでくれ。", exampleMeaning: "唔好反抗我。" },
+      { type: NOUN, word: "我慢", reading: "がまん", meaning: "忍耐", example: "もう我慢できない。", exampleMeaning: "我忍唔住喇。" },
+      { type: ADVERBIAL, word: "あくまで", reading: "あくまで", meaning: "始終／純粹", example: "あくまで冗談だ。", exampleMeaning: "始終都只係講笑。" },
+      { type: ADVERBIAL, word: "むしろ", reading: "むしろ", meaning: "反而", example: "むしろ君のせいだ。", exampleMeaning: "反而係你嘅錯。" },
+    ],
+  },
 ];
 
 function toCards(
