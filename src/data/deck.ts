@@ -456,6 +456,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "むしろ", reading: "むしろ", meaning: "反而", example: "むしろ君のせいだ。", exampleMeaning: "反而係你嘅錯。" },
     ],
   },
+  {
+    date: "2026-12-31",
+    theme: "年尾同新年",
+    words: [
+      { type: I_ADJ, word: "めでたい", reading: "めでたい", meaning: "可喜可賀", example: "今年もめでたいね。", exampleMeaning: "今年都係可喜可賀。" },
+      { type: I_ADJ, word: "惜しい", reading: "おしい", meaning: "可惜", example: "今年が終わるのは惜しい。", exampleMeaning: "今年就咁完，真可惜。" },
+      { type: NA_ADJ, word: "無事", reading: "ぶじ", meaning: "平安無事", example: "無事に一年が終わった。", exampleMeaning: "平安咁過咗一年。" },
+      { type: NA_ADJ, word: "幸運", reading: "こううん", meaning: "幸運", example: "来年は幸運が来るよ。", exampleMeaning: "來年好運會嚟。" },
+      { type: VERB, word: "終わる", reading: "おわる", meaning: "結束", example: "今年ももうすぐ終わる。", exampleMeaning: "今年就快完喇。" },
+      { type: VERB, word: "迎える", reading: "むかえる", meaning: "迎接", example: "新年を一緒に迎えよう。", exampleMeaning: "一齊迎接新年啦。" },
+      { type: VERB, word: "願う", reading: "ねがう", meaning: "許願／祈求", example: "来年の幸せを願うよ。", exampleMeaning: "我祝你來年幸福。" },
+      { type: NOUN, word: "今年", reading: "ことし", meaning: "今年", example: "今年はいろいろあった。", exampleMeaning: "今年發生咗好多事。" },
+      { type: NOUN, word: "来年", reading: "らいねん", meaning: "來年", example: "来年もよろしくな。", exampleMeaning: "來年都請多多指教。" },
+      { type: ADVERBIAL, word: "いよいよ", reading: "いよいよ", meaning: "終於／就快", example: "いよいよ年が明ける。", exampleMeaning: "就快踏入新年喇。" },
+    ],
+  },
 ];
 
 function toCards(

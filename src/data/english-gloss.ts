@@ -309,6 +309,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("我慢", "がまん", NOUN, "忍耐", "patience, endurance"),
   gloss("あくまで", "あくまで", ADVERBIAL, "始終／純粹", "strictly, merely"),
   gloss("むしろ", "むしろ", ADVERBIAL, "反而", "rather, instead"),
+  gloss("めでたい", "めでたい", I_ADJ, "可喜可賀", "happy, auspicious"),
+  gloss("惜しい", "おしい", I_ADJ, "可惜", "what a pity, regrettable"),
+  gloss("無事", "ぶじ", NA_ADJ, "平安無事", "safe, unharmed"),
+  gloss("幸運", "こううん", NA_ADJ, "幸運", "good luck, fortunate"),
+  gloss("終わる", "おわる", VERB, "結束", "to end, to finish"),
+  gloss("迎える", "むかえる", VERB, "迎接", "to welcome, to greet"),
+  gloss("願う", "ねがう", VERB, "許願／祈求", "to wish, to hope"),
+  gloss("今年", "ことし", NOUN, "今年", "this year"),
+  gloss("来年", "らいねん", NOUN, "來年", "next year"),
+  gloss("いよいよ", "いよいよ", ADVERBIAL, "終於／就快", "finally, at last"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {
