@@ -319,6 +319,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("今年", "ことし", NOUN, "今年", "this year"),
   gloss("来年", "らいねん", NOUN, "來年", "next year"),
   gloss("いよいよ", "いよいよ", ADVERBIAL, "終於／就快", "finally, at last"),
+  gloss("素晴らしい", "すばらしい", I_ADJ, "好極／精彩", "wonderful, splendid"),
+  gloss("珍しい", "めずらしい", I_ADJ, "少見／難得", "rare, unusual"),
+  gloss("上手", "じょうず", NA_ADJ, "叻／擅長", "skillful, good at"),
+  gloss("完璧", "かんぺき", NA_ADJ, "完美", "perfect"),
+  gloss("始める", "はじめる", VERB, "開始", "to start, to begin"),
+  gloss("続ける", "つづける", VERB, "繼續", "to continue"),
+  gloss("選ぶ", "えらぶ", VERB, "揀", "to choose"),
+  gloss("目標", "もくひょう", NOUN, "目標", "goal, target"),
+  gloss("始まり", "はじまり", NOUN, "開始／開端", "beginning, start"),
+  gloss("これから", "これから", ADVERBIAL, "由而家開始／之後", "from now on"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {

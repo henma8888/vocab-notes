@@ -472,6 +472,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "いよいよ", reading: "いよいよ", meaning: "終於／就快", example: "いよいよ年が明ける。", exampleMeaning: "就快踏入新年喇。" },
     ],
   },
+  {
+    date: "2027-01-01",
+    theme: "新開始同目標",
+    words: [
+      { type: I_ADJ, word: "素晴らしい", reading: "すばらしい", meaning: "好極／精彩", example: "今日は素晴らしい日だ。", exampleMeaning: "今日係好精彩嘅一日。" },
+      { type: I_ADJ, word: "珍しい", reading: "めずらしい", meaning: "少見／難得", example: "珍しいね、君が来るなんて。", exampleMeaning: "真少見，你竟然會嚟。" },
+      { type: NA_ADJ, word: "上手", reading: "じょうず", meaning: "叻／擅長", example: "料理、上手だね。", exampleMeaning: "你煮嘢好叻呀。" },
+      { type: NA_ADJ, word: "完璧", reading: "かんぺき", meaning: "完美", example: "計画は完璧だ。", exampleMeaning: "個計劃完美無缺。" },
+      { type: VERB, word: "始める", reading: "はじめる", meaning: "開始", example: "さあ、始めよう。", exampleMeaning: "嚟，開始啦。" },
+      { type: VERB, word: "続ける", reading: "つづける", meaning: "繼續", example: "まだ続けられる。", exampleMeaning: "仲可以繼續。" },
+      { type: VERB, word: "選ぶ", reading: "えらぶ", meaning: "揀", example: "どっちを選ぶ？", exampleMeaning: "你揀邊個？" },
+      { type: NOUN, word: "目標", reading: "もくひょう", meaning: "目標", example: "今年の目標は何？", exampleMeaning: "今年目標係咩？" },
+      { type: NOUN, word: "始まり", reading: "はじまり", meaning: "開始／開端", example: "これが始まりだ。", exampleMeaning: "呢個就係開始。" },
+      { type: ADVERBIAL, word: "これから", reading: "これから", meaning: "由而家開始／之後", example: "これからどうする？", exampleMeaning: "之後點算？" },
+    ],
+  },
 ];
 
 function toCards(
