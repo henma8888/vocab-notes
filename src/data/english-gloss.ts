@@ -329,6 +329,16 @@ const ENGLISH_GLOSSES = new Map<string, string>([
   gloss("目標", "もくひょう", NOUN, "目標", "goal, target"),
   gloss("始まり", "はじまり", NOUN, "開始／開端", "beginning, start"),
   gloss("これから", "これから", ADVERBIAL, "由而家開始／之後", "from now on"),
+  gloss("恐ろしい", "おそろしい", I_ADJ, "恐怖、嚇人", "terrifying, dreadful"),
+  gloss("憎い", "にくい", I_ADJ, "可恨", "hateful"),
+  gloss("当然", "とうぜん", NA_ADJ, "理所當然", "natural, of course"),
+  gloss("意外", "いがい", NA_ADJ, "出乎意料", "unexpected"),
+  gloss("疑う", "うたがう", VERB, "懷疑", "to doubt, to suspect"),
+  gloss("裏切る", "うらぎる", VERB, "背叛", "to betray"),
+  gloss("隠れる", "かくれる", VERB, "躲起來", "to hide"),
+  gloss("犯人", "はんにん", NOUN, "犯人", "culprit"),
+  gloss("証拠", "しょうこ", NOUN, "證據", "evidence"),
+  gloss("必ず", "かならず", ADVERBIAL, "一定", "certainly, without fail"),
 ]);
 
 export function englishGloss(card: Pick<CardIdentity, "word" | "reading" | "type" | "meaning">): string | null {

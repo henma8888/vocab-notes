@@ -488,6 +488,22 @@ const DAILY_PACKS: readonly BuiltinPack[] = [
       { type: ADVERBIAL, word: "これから", reading: "これから", meaning: "由而家開始／之後", example: "これからどうする？", exampleMeaning: "之後點算？" },
     ],
   },
+  {
+    date: "2027-01-02",
+    theme: "懷疑同背叛",
+    words: [
+      { type: I_ADJ, word: "恐ろしい", reading: "おそろしい", meaning: "恐怖、嚇人", example: "恐ろしい話だね。", exampleMeaning: "真係恐怖嘅故事。" },
+      { type: I_ADJ, word: "憎い", reading: "にくい", meaning: "可恨", example: "あいつが憎い。", exampleMeaning: "我好恨嗰傢伙。" },
+      { type: NA_ADJ, word: "当然", reading: "とうぜん", meaning: "理所當然", example: "当然だろ。", exampleMeaning: "梗係啦。" },
+      { type: NA_ADJ, word: "意外", reading: "いがい", meaning: "出乎意料", example: "意外だね。", exampleMeaning: "真係估唔到。" },
+      { type: VERB, word: "疑う", reading: "うたがう", meaning: "懷疑", example: "俺を疑うのか？", exampleMeaning: "你懷疑我？" },
+      { type: VERB, word: "裏切る", reading: "うらぎる", meaning: "背叛", example: "裏切るなよ。", exampleMeaning: "唔好背叛我。" },
+      { type: VERB, word: "隠れる", reading: "かくれる", meaning: "躲起來", example: "早く隠れて。", exampleMeaning: "快啲匿埋。" },
+      { type: NOUN, word: "犯人", reading: "はんにん", meaning: "犯人", example: "犯人は誰だ？", exampleMeaning: "犯人係邊個？" },
+      { type: NOUN, word: "証拠", reading: "しょうこ", meaning: "證據", example: "証拠はあるのか？", exampleMeaning: "有冇證據？" },
+      { type: ADVERBIAL, word: "必ず", reading: "かならず", meaning: "一定", example: "必ず戻ってくる。", exampleMeaning: "我一定會返嚟。" },
+    ],
+  },
 ];
 
 function toCards(
